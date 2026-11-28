@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Dependencies for Netlify Functions",
   "dependencies": {
-    "pg": "^8.11.3" 
+    "@anthropic-ai/sdk": "^0.136.0",
+    "pg": "^8.11.3"
   }
 }
