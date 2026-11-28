@@ -2149,6 +2149,60 @@
 
         function periodNetWorth(p) { return calculateNetWorth(p.startingBalances || {}); }
         function periodOwedTotal(p) { return sum(p.owedPeople || [], x => x.amount || 0); }
+
+        // How one transaction moved net worth, mirroring how saving it adjusts the stored balances
+        function txnNetWorthEffect(e) {
+            const acc = bankAccounts.find(a => a.name === e.paymentMethod);
+            if (!acc) return 0;
+            const amt = Number(e.amount) || 0;
+            const isDebt = acc.type === 'credit' || acc.type === 'loan';
+            const delta = (e.category === 'Income' || isDebt) ? amt : -amt; // change to the stored balance
+            return isDebt ? -delta : (acc.type === 'debit' ? delta : 0);
+        }
+
+        // Net worth at the end of every day from the first period to today.
+        // A period's stored balances are its running (closing) balances, so each
+        // earlier day is that figure minus the transactions dated after it.
+        function dailyNetWorthSeries() {
+            const asc = periodsAsc();
+            if (!asc.length) return [];
+            const today = todayLocal();
+            const byDay = {};
+            asc.forEach(p => {
+                const start = parseYMD(p.startDate), end = parseYMD(p.endDate);
+                if (isNaN(start) || isNaN(end)) return;
+                const startKey = ymd(start);
+                const eff = {};
+                let total = 0, running = 0;
+                (p.expenses || []).forEach(e => {
+                    const v = txnNetWorthEffect(e);
+                    const d = parseYMD(e.date);
+                    if (!v || isNaN(d)) return;
+                    total += v;
+                    const k = ymd(d);
+                    if (k < startKey) running += v; else eff[k] = (eff[k] || 0) + v;
+                });
+                const base = periodNetWorth(p) - total;
+                const last = end < today ? end : today;
+                for (let d = start; d <= last; d = addDays(d, 1)) {
+                    const k = ymd(d);
+                    running += eff[k] || 0;
+                    byDay[k] = base + running;
+                }
+            });
+            const keys = Object.keys(byDay).sort();
+            if (!keys.length) return [];
+            const out = [];
+            let val = byDay[keys[0]];
+            const stop = parseYMD(keys[keys.length - 1]);
+            for (let d = parseYMD(keys[0]); d <= stop; d = addDays(d, 1)) {
+                const k = ymd(d);
+                if (byDay[k] !== undefined) val = byDay[k]; // gaps between periods carry the last value
+                out.push({ date: d, nw: val });
+            }
+            return out;
+        }
+        function dailyNWLabel(d) { return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: '2-digit' }); }
         function remainingBudget(p, stats) {
             stats = stats || calculatePeriodStats(p);
             const b = p.budgets || {};
@@ -3855,7 +3909,8 @@
                     <div><div class="k">Debt</div><div class="v" style="color:var(--neg)">${money0(calculateTotalCredit(sb))}</div></div>
                 </div>`;
             const sparkEl = document.getElementById('home-nw-spark');
-            renderSpark(sparkEl, asc.map(periodNetWorth), { h: Math.max(90, sparkEl.clientHeight || 90), labels: asc.map(p => `${periodName(p)} '${String(periodMonthInfo(p).year).slice(2)}`) });
+            const daily = dailyNetWorthSeries();
+            renderSpark(sparkEl, daily.map(x => x.nw), { h: Math.max(90, sparkEl.clientHeight || 90), labels: daily.map(x => dailyNWLabel(x.date)) });
             animateCounts(el);
         }
 
@@ -6535,7 +6590,8 @@ function renderPeriodComparisonTable(periods) {
                 }
             }
             el.querySelectorAll('[data-ms-open]').forEach(b => b.addEventListener('click', () => { mobileRecapView = 'milestones'; mobileShowTab('m-recaps'); mobileSetRecapView('milestones'); }));
-            renderSpark(document.getElementById('m-nw-spark'), asc.map(periodNetWorth), { h: 64, labels: asc.map(pp => periodShortName(pp)) });
+            const mDaily = dailyNetWorthSeries();
+            renderSpark(document.getElementById('m-nw-spark'), mDaily.map(x => x.nw), { h: 64, labels: mDaily.map(x => dailyNWLabel(x.date)) });
             animateRings(el);
             animateCounts(el);
             requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll('.m-progress > i[data-w]').forEach(i => { i.style.width = i.dataset.w + '%'; })));
