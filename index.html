@@ -1116,6 +1116,120 @@
         .s-draw { animation: sDraw 1.6s var(--ease) 0.35s forwards; }
         @keyframes sDraw { to { stroke-dashoffset: 0; } }
         .big-money.neg { color: var(--neg); }
+
+        /* ============================================
+           AI (chat, screenshot import, summaries)
+           ============================================ */
+        .ai-host { max-width: 920px; }
+        .ai-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; flex-wrap: wrap; }
+        .ai-conn { font-size: .78rem; color: var(--muted); display: flex; align-items: center; gap: .4rem; }
+        .ai-conn button { background: none; border: none; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: inherit; padding: 0; }
+        .ai-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; }
+        .ai-connect h3 { font-family: var(--font-display); font-size: 1.25rem; margin-bottom: .4rem; }
+        .ai-connect p { color: var(--text-2); font-size: .9rem; line-height: 1.55; margin-bottom: .8rem; }
+        .ai-connect ol { color: var(--text-2); font-size: .88rem; line-height: 1.6; margin: 0 0 1rem 1.2rem; }
+        .ai-connect .row { display: flex; gap: .5rem; flex-wrap: wrap; }
+        .ai-input { flex: 1; min-width: 0; padding: .7rem .9rem; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); font-size: .95rem; font-family: inherit; }
+        .ai-input:focus { outline: none; border-color: var(--accent); }
+        .ai-err { color: var(--neg); font-size: .85rem; margin-top: .6rem; }
+        .ai-note { color: var(--muted); font-size: .78rem; margin-top: .7rem; line-height: 1.5; }
+
+        /* Chat */
+        .ai-chat { display: flex; flex-direction: column; }
+        #ai-host-desktop .ai-chat { height: calc(100vh - 290px); min-height: 460px; }
+        .ai-msgs { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: .9rem; padding: .25rem .1rem 1rem; }
+        .ai-empty { color: var(--muted); font-size: .9rem; line-height: 1.6; padding: 1rem .2rem; }
+        .ai-empty .ai-chips { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .8rem; }
+        .ai-chip { border: 1px solid var(--line-strong); background: var(--surface); color: var(--text-2); border-radius: 999px; padding: .45rem .8rem; font-size: .82rem; cursor: pointer; font-family: inherit; text-align: left; }
+        .ai-chip:hover { background: var(--surface-2); color: var(--text); }
+        .ai-msg { display: flex; flex-direction: column; max-width: 88%; }
+        .ai-msg.user { align-self: flex-end; align-items: flex-end; }
+        .ai-msg.assistant { align-self: flex-start; max-width: 100%; }
+        .ai-bubble { padding: .7rem .95rem; border-radius: 18px; font-size: .92rem; line-height: 1.55; word-wrap: break-word; overflow-wrap: anywhere; }
+        .ai-msg.user .ai-bubble { background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 6px; }
+        .ai-msg.assistant .ai-bubble { background: var(--surface-2); color: var(--text); border-bottom-left-radius: 6px; }
+        .ai-bubble p { margin: 0 0 .55rem; } .ai-bubble p:last-child { margin-bottom: 0; }
+        .ai-bubble ul, .ai-bubble ol { margin: .2rem 0 .55rem 1.15rem; } .ai-bubble li { margin: .15rem 0; }
+        .ai-thumbs { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .35rem; justify-content: flex-end; }
+        .ai-thumbs img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line-strong); }
+        .ai-status { font-size: .78rem; color: var(--muted); margin-top: .35rem; }
+        .ai-typing { display: inline-flex; gap: 4px; padding: .85rem 1rem; background: var(--surface-2); border-radius: 18px; align-self: flex-start; }
+        .ai-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: aiBlink 1.2s infinite; }
+        .ai-typing i:nth-child(2) { animation-delay: .2s; } .ai-typing i:nth-child(3) { animation-delay: .4s; }
+        @keyframes aiBlink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+        .ai-composer { border-top: 1px solid var(--line); padding-top: .75rem; background: var(--bg); }
+        #ai-host-desktop .ai-composer { background: transparent; }
+        #ai-host-mobile .ai-composer { position: sticky; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 76px); padding-bottom: .5rem; }
+        .ai-composer .pending { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .5rem; }
+        .ai-composer .pending span { position: relative; }
+        .ai-composer .pending img { width: 54px; height: 54px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line-strong); display: block; }
+        .ai-composer .pending button { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; border: none; background: var(--text); color: var(--bg); font-size: .7rem; cursor: pointer; line-height: 20px; padding: 0; }
+        .ai-composer .bar { display: flex; gap: .45rem; align-items: flex-end; }
+        .ai-composer textarea { flex: 1; resize: none; min-height: 44px; max-height: 140px; padding: .7rem .9rem; border-radius: 22px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-size: 1rem; font-family: inherit; line-height: 1.35; }
+        .ai-composer textarea:focus { outline: none; border-color: var(--accent); }
+        .ai-round { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .ai-round.send { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+        .ai-round:disabled { opacity: .45; cursor: default; }
+        .ai-chat-foot { display: flex; justify-content: space-between; align-items: center; margin-top: .45rem; font-size: .75rem; color: var(--muted); }
+        .ai-chat-foot button { background: none; border: none; color: var(--muted); cursor: pointer; font-size: inherit; text-decoration: underline; padding: 0; }
+
+        /* Proposed transactions */
+        .ai-prop { border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); padding: .85rem; margin-top: .55rem; width: 100%; }
+        .ai-prop-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .6rem; font-weight: 650; font-size: .9rem; }
+        .ai-prop-row { display: grid; grid-template-columns: 22px 1fr; gap: .55rem; padding: .65rem 0; border-top: 1px solid var(--line); }
+        .ai-prop-row.off .ai-prop-fields { opacity: .45; }
+        .ai-prop-row input[type=checkbox] { width: 18px; height: 18px; margin-top: .45rem; accent-color: var(--accent); }
+        .ai-prop-fields { display: grid; grid-template-columns: 7.5rem 1fr 6.5rem; gap: .4rem; }
+        .ai-prop-fields .wide { grid-column: span 3; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .4rem; }
+        .ai-prop-fields input, .ai-prop-fields select { width: 100%; min-width: 0; padding: .45rem .55rem; border-radius: 9px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-size: .85rem; font-family: inherit; }
+        .ai-prop-note { grid-column: span 3; font-size: .78rem; color: var(--warn); }
+        .ai-prop-actions { display: flex; gap: .5rem; justify-content: flex-end; margin-top: .6rem; flex-wrap: wrap; }
+        .ai-prop-done { font-size: .85rem; color: var(--text-2); }
+        @media (max-width: 640px) {
+            .ai-prop-fields { grid-template-columns: 1fr 1fr; }
+            .ai-prop-fields .desc { grid-column: span 2; order: -1; }
+            .ai-prop-fields .wide { grid-column: span 2; grid-template-columns: 1fr 1fr; }
+            .ai-prop-fields .wide select:last-child { grid-column: span 2; }
+            .ai-prop-note { grid-column: span 2; }
+        }
+
+        /* Summary */
+        .ai-periods { display: flex; gap: .4rem; overflow-x: auto; padding-bottom: .3rem; margin-bottom: 1rem; scrollbar-width: none; }
+        .ai-periods::-webkit-scrollbar { display: none; }
+        .ai-periods button { flex-shrink: 0; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text-2); border-radius: 999px; padding: .4rem .85rem; font-size: .8rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+        .ai-periods button.active { background: var(--text); color: var(--bg); border-color: transparent; }
+        .ai-periods button .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-left: .35rem; vertical-align: middle; }
+        .ai-sum-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .8rem; margin-bottom: .9rem; flex-wrap: wrap; }
+        .ai-sum-headline { font-family: var(--font-display); font-size: 1.45rem; line-height: 1.25; font-weight: 700; letter-spacing: -.02em; margin-bottom: .55rem; }
+        .ai-sum-overview { color: var(--text-2); line-height: 1.6; font-size: .95rem; }
+        .ai-sum-sec { margin-top: 1.4rem; }
+        .ai-sum-sec h4 { font-size: .72rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .6rem; }
+        .ai-hl { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .6rem; }
+        .ai-hl > div { background: var(--surface-2); border-radius: 14px; padding: .8rem .9rem; border-left: 3px solid var(--muted); }
+        .ai-hl > div.good { border-left-color: var(--pos); } .ai-hl > div.bad { border-left-color: var(--neg); }
+        .ai-hl b, .ai-pat b { display: block; font-size: .9rem; margin-bottom: .2rem; }
+        .ai-hl span, .ai-pat span { font-size: .86rem; color: var(--text-2); line-height: 1.5; }
+        .ai-pat > div { padding: .6rem 0; border-top: 1px solid var(--line); }
+        .ai-pat > div:first-child { border-top: none; padding-top: 0; }
+        .ai-cmp { width: 100%; border-collapse: collapse; font-size: .86rem; }
+        .ai-cmp th { text-align: left; color: var(--muted); font-weight: 600; font-size: .75rem; padding: .4rem .5rem; border-bottom: 1px solid var(--line); }
+        .ai-cmp td { padding: .55rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+        .ai-cmp td.n { color: var(--text-2); font-size: .82rem; }
+        @media (max-width: 640px) {
+            .ai-cmp thead { display: none; }
+            .ai-cmp tr { display: grid; grid-template-columns: 1fr 1fr; padding: .55rem 0; border-bottom: 1px solid var(--line); }
+            .ai-cmp td { border: none; padding: .1rem 0; }
+            .ai-cmp td:first-child { grid-column: span 2; font-weight: 650; }
+            .ai-cmp td.n { grid-column: span 2; }
+            .ai-cmp td[data-l]::before { content: attr(data-l) ' '; color: var(--muted); font-size: .75rem; }
+        }
+        .ai-list { margin-left: 1.1rem; line-height: 1.6; font-size: .9rem; color: var(--text-2); }
+        .ai-list li { margin: .2rem 0; }
+        .ai-wait { display: flex; align-items: center; gap: .7rem; color: var(--text-2); font-size: .92rem; padding: 1.2rem 0; }
+        .ai-spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line-strong); border-top-color: var(--accent); animation: aiSpin .8s linear infinite; flex-shrink: 0; }
+        @keyframes aiSpin { to { transform: rotate(360deg); } }
+        .m-ai-btn { height: 40px; padding: 0 .95rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-size: .82rem; font-weight: 650; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; font-family: inherit; }
+        #m-ai .m-card { padding: 1rem; }
     </style>
 </head>
 <body>
@@ -1130,6 +1244,7 @@
                 <button class="nav-tab" id="tab-recaps">Recaps</button>
                 <button class="nav-tab" id="tab-milestones">Milestones</button>
                 <button class="nav-tab" id="tab-summary">Summary</button>
+                <button class="nav-tab" id="tab-ai">✦ AI</button>
             </nav>
             <div class="header-actions">
                 <button class="header-save-btn" id="btn-save-cloud" title="Save all changes to the cloud">Save</button>
@@ -1315,6 +1430,17 @@
             <div id="full-summary-content"></div>
         </section>
 
+        <!-- ================= AI ================= -->
+        <section id="ai" class="content-section">
+            <div class="page-head">
+                <div>
+                    <div class="eyebrow">Claude, on your numbers</div>
+                    <h2>AI</h2>
+                </div>
+            </div>
+            <div class="ai-host" id="ai-host-desktop"></div>
+        </section>
+
         <!-- ================= SETTINGS ================= -->
         <section id="settings" class="content-section">
             <div class="page-head">
@@ -1417,7 +1543,10 @@
                             <div class="m-eyebrow" id="m-home-date"></div>
                             <div class="m-title" id="m-greeting">Hello</div>
                         </div>
-                        <button class="m-icon-btn" id="btn-mobile-theme" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+                        <div style="display:flex;gap:.5rem;align-items:center;">
+                            <button class="m-ai-btn" onclick="mobileShowTab('m-ai')">✦ Ask Claude</button>
+                            <button class="m-icon-btn" id="btn-mobile-theme" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+                        </div>
                     </div>
                     <div class="m-rail" id="m-story-rail"></div>
                     <div id="m-home-content"><div id="mobile-loading-home" class="empty-state">Loading your money…</div></div>
@@ -1469,6 +1598,17 @@
                     </div></div>
                     <div class="m-recap-grid" id="m-recaps-grid"></div>
                     <div id="m-milestones" style="display:none"></div>
+                </section>
+
+                <!-- AI -->
+                <section class="m-screen" id="m-ai">
+                    <div class="m-topbar">
+                        <div style="display:flex;align-items:center;gap:.7rem;">
+                            <button class="m-icon-btn" onclick="mobileShowTab('m-home')" aria-label="Back">←</button>
+                            <div><div class="m-eyebrow">Claude, on your numbers</div><div class="m-title">AI</div></div>
+                        </div>
+                    </div>
+                    <div class="ai-host" id="ai-host-mobile"></div>
                 </section>
             </main>
 
@@ -3762,7 +3902,7 @@
                 try {
                     await loadDataFromAPI();
                     loadPeriods();
-                    
+                    aiAutoSummary();
                 } catch (err) {
                     console.error(err);
                     showMessage('Failed to load data from database.', 'error');
@@ -3795,6 +3935,7 @@
             if (sectionId === 'recaps') { document.getElementById('tab-recaps').classList.add('active'); renderRecapsPage(); }
             if (sectionId === 'milestones') { document.getElementById('tab-milestones').classList.add('active'); renderMilestonesPage(); }
             if (sectionId === 'summary') { document.getElementById('tab-summary').classList.add('active'); loadFullSummary(); }
+            if (sectionId === 'ai') { document.getElementById('tab-ai').classList.add('active'); aiRender(); }
             if (sectionId === 'settings') {
                 document.getElementById('tab-settings').classList.add('active');
                 renderSubcategoryManagement();
@@ -6517,6 +6658,7 @@ function renderPeriodComparisonTable(periods) {
             document.getElementById('mobile-form-fields').style.display = 'block';
             mobileBuildAddForm();
             mobileRenderAll();
+            aiAutoSummary();
         }
 
         function mobileRenderAll() {
@@ -6552,6 +6694,7 @@ function renderPeriodComparisonTable(periods) {
             if (id === 'm-trends') mobileRenderTrends();
             if (id === 'm-activity') { mobilePopulateActivityPeriods(); mobileRenderActivity(); }
             if (id === 'm-recaps') mobileRenderRecaps();
+            if (id === 'm-ai') aiRender();
         }
 
         // ============================================
@@ -7594,6 +7737,7 @@ function renderPeriodComparisonTable(periods) {
             document.getElementById('tab-recaps').addEventListener('click', () => showSection('recaps'));
             document.getElementById('tab-milestones').addEventListener('click', () => showSection('milestones'));
             document.getElementById('tab-summary').addEventListener('click', () => showSection('summary'));
+            document.getElementById('tab-ai').addEventListener('click', () => showSection('ai'));
             document.getElementById('tab-settings').addEventListener('click', () => showSection('settings'));
 
             document.getElementById('btn-new-period').addEventListener('click', openNewPeriodModal);
@@ -7724,6 +7868,631 @@ function renderPeriodComparisonTable(periods) {
                 else if (e.key === 'Backspace') mobilePinDelete();
             }
         });
+
+        // ============================================
+        // AI: CHAT, SCREENSHOT IMPORT AND PERIOD SUMMARIES
+        // All Claude calls run on the server; nothing secret lives in the page.
+        // ============================================
+        const aiState = {
+            status: null,          // { connected } once checked
+            statusError: '',
+            view: 'summary',       // 'summary' | 'chat'
+            messages: [],          // the Claude conversation, exactly as sent (append-only)
+            context: null,         // data snapshot taken when the chat started
+            proposals: {},         // tool_use id -> { rows, state: 'open'|'added'|'dismissed', added, skipped }
+            busy: false,
+            chatError: '',
+            draft: '',
+            pendingImages: [],     // [{ media_type, data }]
+            summaries: null,       // [{ periodId, content, isFinal, generatedAt }]
+            summaryJobs: {},       // periodId -> true while Claude writes it
+            summaryError: {},
+            selectedPeriodId: null
+        };
+
+        function aiIsMobile() { return document.getElementById('mobile-overlay').classList.contains('active'); }
+        function aiHost() { return document.getElementById(aiIsMobile() ? 'ai-host-mobile' : 'ai-host-desktop'); }
+        function aiVisible() {
+            return aiIsMobile() ? document.getElementById('m-ai').classList.contains('active')
+                                : document.getElementById('ai').classList.contains('active');
+        }
+        function aiCardClass() { return aiIsMobile() ? 'm-card' : 'card'; }
+
+        async function aiFetch(name, opts) {
+            opts = opts || {};
+            const res = await fetch('/.netlify/functions/' + name + (opts.query || ''), {
+                method: opts.method || 'GET',
+                headers: authHeaders(opts.body ? { 'Content-Type': 'application/json' } : {}),
+                body: opts.body ? JSON.stringify(opts.body) : undefined,
+                cache: 'no-store'
+            });
+            if (res.status === 401) { handleSessionExpired(); throw new Error('Your session has expired. Refresh and enter your PIN.'); }
+            const body = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                const err = new Error(body.error || 'Something went wrong. Try again.');
+                err.notConnected = !!body.notConnected;
+                throw err;
+            }
+            return body;
+        }
+
+        // Queues a job, starts the worker, and waits for the result.
+        async function aiRunJob(payload) {
+            const start = await aiFetch('ai-start', { method: 'POST', body: payload });
+            if (start.skipped) return { skipped: true };
+            return aiWaitForJob(start.jobId, !start.existing);
+        }
+        async function aiWaitForJob(jobId, kick) {
+            if (kick) {
+                fetch('/.netlify/functions/ai-worker-background', {
+                    method: 'POST',
+                    headers: authHeaders({ 'Content-Type': 'application/json' }),
+                    body: JSON.stringify({ jobId })
+                }).catch(() => {});
+            }
+            const started = Date.now();
+            while (Date.now() - started < 6 * 60 * 1000) {
+                await new Promise(r => setTimeout(r, 1500));
+                let s;
+                try { s = await aiFetch('ai-job', { query: '?id=' + encodeURIComponent(jobId) }); }
+                catch (e) { if (/session/i.test(e.message)) throw e; continue; } // brief network blips: keep waiting
+                if (s.status === 'done') return s.result || {};
+                if (s.status === 'failed') throw new Error(s.error || 'The AI request failed.');
+            }
+            throw new Error('Claude is taking too long. Try again.');
+        }
+
+        // The server reads the saved data, so push any unsaved edits first
+        async function aiEnsureSaved() {
+            if (hasUnsavedChanges) await saveAllDataToDatabase();
+        }
+
+        async function aiLoadStatus() {
+            try { aiState.status = await aiFetch('ai-settings'); aiState.statusError = ''; }
+            catch (e) { aiState.status = { connected: false }; aiState.statusError = e.message; }
+        }
+
+        function aiWaitHtml(msg) { return `<div class="ai-wait"><span class="ai-spin"></span>${escapeHtml(msg)}</div>`; }
+
+        // Opens the AI screen on either layout
+        function aiOpen(view, periodId) {
+            if (view) aiState.view = view;
+            if (periodId) aiState.selectedPeriodId = periodId;
+            if (aiIsMobile()) mobileShowTab('m-ai'); else showSection('ai');
+        }
+        function aiRerenderIfVisible() {
+            if (aiVisible() && aiState.view === 'summary') aiRender();
+        }
+
+        async function aiRender() {
+            const host = aiHost();
+            if (!host) return;
+            if (!aiState.status) {
+                host.innerHTML = aiWaitHtml('Checking the Claude connection…');
+                await aiLoadStatus();
+            }
+            if (!aiState.status.connected) return aiRenderConnect(host);
+            host.innerHTML = `
+                <div class="ai-top">
+                    <div class="seg" id="ai-seg">
+                        <button data-ai-view="summary" class="${aiState.view === 'summary' ? 'active' : ''}">Summary</button>
+                        <button data-ai-view="chat" class="${aiState.view === 'chat' ? 'active' : ''}">Chat</button>
+                    </div>
+                    <div class="ai-conn"><span class="ai-dot"></span>Claude connected · <button id="ai-disconnect">Disconnect</button></div>
+                </div>
+                <div id="ai-body"></div>`;
+            host.querySelectorAll('[data-ai-view]').forEach(b => b.addEventListener('click', () => { aiState.view = b.dataset.aiView; aiRender(); }));
+            host.querySelector('#ai-disconnect').addEventListener('click', aiDisconnect);
+            const body = host.querySelector('#ai-body');
+            if (aiState.view === 'chat') aiRenderChat(body); else aiRenderSummary(body);
+        }
+
+        // ---------- Connecting ----------
+        function aiRenderConnect(host) {
+            host.innerHTML = `<div class="${aiCardClass()} ai-connect">
+                <h3>Connect Claude</h3>
+                <p>Chat about your money, import transactions from bank screenshots, and get a written summary of each period. Claude only sees your budget data when you use these features.</p>
+                <ol>
+                    <li>Sign in at <b>console.anthropic.com</b> and add some credit under Billing.</li>
+                    <li>Open <b>Settings → Keys</b> and create a new key.</li>
+                    <li>Paste it below. It's checked with Claude, then stored encrypted on the server. It isn't kept on this device and can't be viewed again.</li>
+                </ol>
+                <div class="row">
+                    <input class="ai-input" id="ai-cred" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…">
+                    <button class="btn btn-primary" id="ai-connect-btn">Connect</button>
+                </div>
+                <div class="ai-err" id="ai-connect-err">${escapeHtml(aiState.statusError)}</div>
+            </div>`;
+            const input = host.querySelector('#ai-cred');
+            const btn = host.querySelector('#ai-connect-btn');
+            async function connect() {
+                const value = input.value.trim();
+                if (!value) return;
+                btn.disabled = true; btn.textContent = 'Checking…';
+                host.querySelector('#ai-connect-err').textContent = '';
+                try {
+                    await aiFetch('ai-settings', { method: 'POST', body: { key: value } });
+                    input.value = '';
+                    aiState.status = { connected: true }; aiState.statusError = '';
+                    toast('Claude connected', { type: 'success' });
+                    aiRender();
+                    aiAutoSummary();
+                } catch (e) {
+                    host.querySelector('#ai-connect-err').textContent = e.message;
+                    btn.disabled = false; btn.textContent = 'Connect';
+                }
+            }
+            btn.addEventListener('click', connect);
+            input.addEventListener('keydown', e => { if (e.key === 'Enter') connect(); });
+        }
+
+        async function aiDisconnect() {
+            if (!confirm('Disconnect Claude? The saved key is deleted from the server. Your summaries are kept.')) return;
+            try {
+                await aiFetch('ai-settings', { method: 'DELETE' });
+                aiState.status = { connected: false };
+                aiRender();
+            } catch (e) { toast(e.message, { type: 'error' }); }
+        }
+
+        // ---------- Chat ----------
+        const AI_STARTERS = [
+            'How is this period going so far?',
+            'What did I spend most on last period?',
+            'Where could I cut back?',
+            'Any subscriptions I might have forgotten?'
+        ];
+
+        function aiRenderChat(body) {
+            const wrap = aiIsMobile() ? '' : 'card';
+            body.innerHTML = `<div class="${wrap}" style="${wrap ? 'padding:1rem 1.1rem;' : ''}"><div class="ai-chat">
+                <div class="ai-msgs" id="ai-msgs"></div>
+                <div class="ai-composer">
+                    <div class="pending" id="ai-pending"></div>
+                    <div class="bar">
+                        <button class="ai-round" id="ai-attach" title="Add bank screenshots" aria-label="Add bank screenshots">📷</button>
+                        <input type="file" id="ai-file" accept="image/*" multiple hidden>
+                        <textarea id="ai-text" rows="1" placeholder="Ask Claude about your money…"></textarea>
+                        <button class="ai-round send" id="ai-send" aria-label="Send">↑</button>
+                    </div>
+                    <div class="ai-chat-foot"><span>Claude can make mistakes. Check before adding anything.</span><button id="ai-new">New chat</button></div>
+                </div>
+            </div></div>`;
+            const text = body.querySelector('#ai-text');
+            const file = body.querySelector('#ai-file');
+            text.value = aiState.draft;
+            const grow = () => { text.style.height = 'auto'; text.style.height = Math.min(140, text.scrollHeight) + 'px'; };
+            text.addEventListener('input', () => { aiState.draft = text.value; grow(); });
+            text.addEventListener('keydown', e => {
+                if (e.key === 'Enter' && !e.shiftKey && !aiIsMobile()) { e.preventDefault(); aiSendChat(); }
+            });
+            text.addEventListener('paste', e => {
+                const files = [...(e.clipboardData ? e.clipboardData.files : [])].filter(f => f.type.startsWith('image/'));
+                if (files.length) { e.preventDefault(); aiAddImages(files); }
+            });
+            body.querySelector('#ai-attach').addEventListener('click', () => file.click());
+            file.addEventListener('change', () => { aiAddImages([...file.files]); file.value = ''; });
+            body.querySelector('#ai-send').addEventListener('click', () => aiSendChat());
+            body.querySelector('#ai-new').addEventListener('click', () => {
+                if (aiState.busy) return;
+                if (aiState.messages.length && !confirm('Start a new chat? This one will be cleared.')) return;
+                Object.assign(aiState, { messages: [], context: null, proposals: {}, chatError: '', pendingImages: [], draft: '' });
+                aiRender();
+            });
+            grow();
+            aiRenderPending();
+            aiRenderMessages();
+        }
+
+        function aiRenderPending() {
+            const el = document.getElementById('ai-pending');
+            if (!el) return;
+            el.innerHTML = aiState.pendingImages.map((im, i) =>
+                `<span><img src="data:${im.media_type};base64,${im.data}" alt="Screenshot ${i + 1}"><button data-rm="${i}" aria-label="Remove">✕</button></span>`).join('');
+            el.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { aiState.pendingImages.splice(+b.dataset.rm, 1); aiRenderPending(); }));
+            const send = document.getElementById('ai-send');
+            if (send) send.disabled = aiState.busy;
+        }
+
+        // Screenshots are shrunk in the browser to the size Claude reads best (about 1.15 megapixels)
+        function aiResizeImage(file) {
+            return new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => {
+                    const w = img.naturalWidth, h = img.naturalHeight;
+                    const scale = Math.min(1, 1568 / Math.max(w, h), Math.sqrt(1150000 / (w * h)));
+                    const c = document.createElement('canvas');
+                    c.width = Math.max(1, Math.round(w * scale)); c.height = Math.max(1, Math.round(h * scale));
+                    const ctx = c.getContext('2d');
+                    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+                    ctx.drawImage(img, 0, 0, c.width, c.height);
+                    URL.revokeObjectURL(url);
+                    resolve({ media_type: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.85).split(',')[1] });
+                };
+                img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read that image.')); };
+                img.src = url;
+            });
+        }
+        async function aiAddImages(files) {
+            const room = 5 - aiState.pendingImages.length;
+            if (files.length > room) toast('Up to 5 screenshots per message.', { type: 'error' });
+            for (const f of files.slice(0, Math.max(0, room))) {
+                try { aiState.pendingImages.push(await aiResizeImage(f)); }
+                catch (e) { toast(e.message, { type: 'error' }); }
+            }
+            aiRenderPending();
+        }
+
+        // Light formatting for Claude's replies: paragraphs, bullet/numbered lists, bold, italics
+        function aiMarkdown(text) {
+            const inline = s => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1<i>$2</i>');
+            let html = '', list = null, para = [];
+            const flushPara = () => { if (para.length) { html += '<p>' + inline(para.join('<br>')) + '</p>'; para = []; } };
+            const flushList = () => { if (list) { html += `<${list.t}>` + list.items.map(i => '<li>' + inline(i) + '</li>').join('') + `</${list.t}>`; list = null; } };
+            escapeHtml(text).split('\n').forEach(line => {
+                const ul = line.match(/^\s*[-•*]\s+(.*)$/), ol = line.match(/^\s*\d+[.)]\s+(.*)$/);
+                if (ul || ol) {
+                    flushPara();
+                    const t = ul ? 'ul' : 'ol';
+                    if (!list || list.t !== t) { flushList(); list = { t, items: [] }; }
+                    list.items.push((ul || ol)[1]);
+                } else if (!line.trim()) { flushPara(); flushList(); }
+                else { flushList(); para.push(line.replace(/^#+\s*/, '')); }
+            });
+            flushPara(); flushList();
+            return html;
+        }
+
+        function aiRenderMessages() {
+            const el = document.getElementById('ai-msgs');
+            if (!el) return;
+            if (!aiState.messages.length) {
+                el.innerHTML = `<div class="ai-empty">Ask anything about your spending, or tap 📷 to add screenshots from your banking app. Claude reads the transactions, checks them against what's already logged, and suggests what to add. Nothing is added until you confirm.
+                    <div class="ai-chips">${AI_STARTERS.map(s => `<button class="ai-chip">${escapeHtml(s)}</button>`).join('')}<button class="ai-chip" data-shot>📷 Import a bank screenshot</button></div></div>`;
+                el.querySelectorAll('.ai-chip').forEach(b => b.addEventListener('click', () => {
+                    if (b.hasAttribute('data-shot')) { document.getElementById('ai-file').click(); return; }
+                    aiSendChat(b.textContent);
+                }));
+                aiRenderPending();
+                return;
+            }
+            let html = '';
+            aiState.messages.forEach(m => {
+                const blocks = typeof m.content === 'string' ? [{ type: 'text', text: m.content }] : m.content;
+                if (m.role === 'user') {
+                    const imgs = blocks.filter(b => b.type === 'image');
+                    const text = blocks.filter(b => b.type === 'text').map(b => b.text).join('\n');
+                    if (!imgs.length && !text) return; // tool results only
+                    html += `<div class="ai-msg user">
+                        ${imgs.length ? `<div class="ai-thumbs">${imgs.map(b => `<img src="data:${b.source.media_type};base64,${b.source.data}" alt="Screenshot">`).join('')}</div>` : ''}
+                        ${text ? `<div class="ai-bubble">${escapeHtml(text).replace(/\n/g, '<br>')}</div>` : ''}</div>`;
+                } else {
+                    blocks.forEach(b => {
+                        if (b.type === 'text' && b.text.trim()) html += `<div class="ai-msg assistant"><div class="ai-bubble">${aiMarkdown(b.text)}</div></div>`;
+                        if (b.type === 'tool_use' && b.name === 'propose_transactions') html += `<div class="ai-msg assistant" style="width:100%">${aiProposalHtml(b.id)}</div>`;
+                    });
+                }
+            });
+            if (aiState.busy) html += `<div class="ai-typing" aria-label="Claude is thinking"><i></i><i></i><i></i></div>`;
+            if (aiState.chatError) html += `<div class="ai-err">${escapeHtml(aiState.chatError)}</div>`;
+            el.innerHTML = html;
+            aiWireProposals(el);
+            aiRenderPending();
+            requestAnimationFrame(() => {
+                el.scrollTop = el.scrollHeight;
+                if (aiIsMobile()) { const main = document.getElementById('m-main'); main.scrollTop = main.scrollHeight; }
+            });
+        }
+
+        // A tool_use needs a tool_result at the start of the next user message
+        function aiPendingToolResults() {
+            const last = aiState.messages[aiState.messages.length - 1];
+            if (!last || last.role !== 'assistant' || !Array.isArray(last.content)) return [];
+            return last.content.filter(b => b.type === 'tool_use')
+                .map(b => ({ type: 'tool_result', tool_use_id: b.id, content: aiToolResultText(b) }));
+        }
+        function aiToolResultText(b) {
+            if (b.name !== 'propose_transactions') return 'That tool is not available.';
+            const p = aiState.proposals[b.id];
+            if (!p || p.state === 'open') return 'The user has not added or dismissed these yet; they are still on screen.';
+            if (p.state === 'dismissed') return 'The user dismissed these. Nothing was added.';
+            const line = r => `${r.date} | £${(+r.amount).toFixed(2)} | ${r.category} > ${r.subcategory} | ${r.description} | ${r.account}`;
+            let t = p.added.length
+                ? `The user added ${p.added.length} transaction(s), possibly after editing them:\n${p.added.map(line).join('\n')}`
+                : 'The user added none of them.';
+            const left = p.rows.length - p.added.length - p.skipped.length;
+            if (left > 0) t += `\n${left} ${left === 1 ? 'was' : 'were'} left out by the user.`;
+            if (p.skipped.length) t += `\n${p.skipped.length} could not be added because no budget period covers the date:\n${p.skipped.map(line).join('\n')}`;
+            return t;
+        }
+
+        async function aiSendChat(textArg) {
+            if (aiState.busy) return;
+            const box = document.getElementById('ai-text');
+            const text = String(textArg !== undefined ? textArg : (box ? box.value : '')).trim();
+            const imgs = aiState.pendingImages;
+            if (!text && !imgs.length) return;
+            const content = [
+                ...aiPendingToolResults(),
+                ...imgs.map(im => ({ type: 'image', source: { type: 'base64', media_type: im.media_type, data: im.data } })),
+                { type: 'text', text: text || 'Here are some screenshots from my bank.' }
+            ];
+            aiState.messages.push({ role: 'user', content });
+            aiState.pendingImages = []; aiState.draft = ''; aiState.busy = true; aiState.chatError = '';
+            if (box) { box.value = ''; box.style.height = 'auto'; }
+            aiRenderMessages();
+            try {
+                await aiEnsureSaved();
+                const payload = { kind: 'chat', messages: aiState.messages };
+                if (aiState.context) payload.context = aiState.context;
+                if (JSON.stringify(payload).length > 5500000) throw new Error('This chat has too many screenshots to send. Start a new chat.');
+                const res = await aiRunJob(payload);
+                if (res.context) aiState.context = res.context;
+                aiState.messages.push({ role: 'assistant', content: res.content });
+                res.content.forEach(b => { if (b.type === 'tool_use' && b.name === 'propose_transactions') aiRegisterProposal(b); });
+                if (res.stopReason === 'max_tokens') aiState.chatError = 'Claude\'s reply was cut short.';
+            } catch (e) {
+                // Claude never saw this message, so take it back and let the user retry
+                aiState.messages.pop();
+                aiState.pendingImages = imgs; aiState.draft = text; aiState.chatError = e.message;
+                if (e.notConnected) { aiState.status = { connected: false }; aiState.busy = false; return aiRender(); }
+                const b2 = document.getElementById('ai-text');
+                if (b2) b2.value = text;
+            }
+            aiState.busy = false;
+            aiRenderMessages();
+        }
+
+        // ---------- Proposed transactions ----------
+        function aiMatchAccount(name) {
+            const n = String(name || '').trim().toLowerCase();
+            if (!n) return '';
+            const exact = bankAccounts.find(a => a.name.toLowerCase() === n);
+            if (exact) return exact.name;
+            const loose = bankAccounts.filter(a => a.name.toLowerCase().includes(n) || n.includes(a.name.toLowerCase()));
+            return loose.length === 1 ? loose[0].name : '';
+        }
+        function aiRegisterProposal(b) {
+            const rows = ((b.input && b.input.transactions) || []).map(t => ({
+                date: String(t.date || '').slice(0, 10),
+                description: String(t.description || ''),
+                amount: Math.abs(Number(t.amount) || 0),
+                category: CATEGORY_META[t.category] ? t.category : '',
+                subcategory: String(t.subcategory || ''),
+                account: aiMatchAccount(t.account),
+                duplicate: !!t.possible_duplicate,
+                note: String(t.note || ''),
+                include: !t.possible_duplicate
+            }));
+            aiState.proposals[b.id] = { rows, state: 'open', added: [], skipped: [] };
+        }
+
+        function aiProposalHtml(id) {
+            const p = aiState.proposals[id];
+            if (!p) return '';
+            if (p.state === 'dismissed') return `<div class="ai-prop"><div class="ai-prop-done">Dismissed ${p.rows.length} suggested transaction${p.rows.length === 1 ? '' : 's'}.</div></div>`;
+            if (p.state === 'added') {
+                return `<div class="ai-prop"><div class="ai-prop-done">✓ Added ${p.added.length} transaction${p.added.length === 1 ? '' : 's'}`
+                    + (p.added.length ? ` totalling ${money(sum(p.added, r => +r.amount), { keepPence: true })}` : '') + '.'
+                    + (p.skipped.length ? ` ${p.skipped.length} skipped: no budget period covers ${p.skipped.length === 1 ? 'its date' : 'their dates'}.` : '')
+                    + '</div></div>';
+            }
+            const opt = (list, cur) => {
+                const items = cur && !list.includes(cur) ? [cur, ...list] : list;
+                return (cur ? '' : '<option value="">Choose…</option>') + items.map(v => `<option${v === cur ? ' selected' : ''}>${escapeHtml(v)}</option>`).join('');
+            };
+            const included = p.rows.filter(r => r.include).length;
+            return `<div class="ai-prop" data-pid="${escapeHtml(id)}">
+                <div class="ai-prop-head"><span>Suggested transactions</span><span class="card-sub">${included} of ${p.rows.length} selected</span></div>
+                ${p.rows.map((r, i) => `<div class="ai-prop-row ${r.include ? '' : 'off'}">
+                    <input type="checkbox" data-i="${i}" data-f="include" ${r.include ? 'checked' : ''} aria-label="Include">
+                    <div class="ai-prop-fields">
+                        <input type="date" data-i="${i}" data-f="date" value="${escapeHtml(r.date)}">
+                        <input class="desc" data-i="${i}" data-f="description" value="${escapeHtml(r.description)}" placeholder="Description">
+                        <input type="number" inputmode="decimal" step="0.01" min="0" data-i="${i}" data-f="amount" value="${r.amount.toFixed(2)}" aria-label="Amount">
+                        <div class="wide">
+                            <select data-i="${i}" data-f="category">${opt(Object.keys(CATEGORY_META), r.category)}</select>
+                            <select data-i="${i}" data-f="subcategory">${opt(subcategories[r.category] || [], r.subcategory)}</select>
+                            <select data-i="${i}" data-f="account">${opt(bankAccounts.map(a => a.name), r.account)}</select>
+                        </div>
+                        ${r.duplicate || r.note ? `<div class="ai-prop-note">${r.duplicate ? '⚠ Possible duplicate. ' : ''}${escapeHtml(r.note)}</div>` : ''}
+                    </div>
+                </div>`).join('')}
+                <div class="ai-prop-actions">
+                    <button class="btn btn-ghost btn-sm" data-act="dismiss">Dismiss</button>
+                    <button class="btn btn-primary btn-sm" data-act="add" ${included ? '' : 'disabled'}>Add ${included} transaction${included === 1 ? '' : 's'}</button>
+                </div>
+            </div>`;
+        }
+
+        function aiWireProposals(root) {
+            root.querySelectorAll('.ai-prop[data-pid]').forEach(card => {
+                const p = aiState.proposals[card.dataset.pid];
+                card.querySelectorAll('[data-f]').forEach(inp => {
+                    const ev = inp.tagName === 'SELECT' || inp.type === 'checkbox' ? 'change' : 'input';
+                    inp.addEventListener(ev, () => {
+                        const r = p.rows[+inp.dataset.i], f = inp.dataset.f;
+                        if (f === 'include') r.include = inp.checked;
+                        else if (f === 'amount') r.amount = Math.abs(parseFloat(inp.value) || 0);
+                        else r[f] = inp.value;
+                        if (f === 'category') r.subcategory = (subcategories[r.category] || [])[0] || '';
+                        if (f === 'include' || f === 'category') aiRenderMessages();
+                    });
+                });
+                card.querySelector('[data-act="dismiss"]').addEventListener('click', () => { p.state = 'dismissed'; aiRenderMessages(); });
+                card.querySelector('[data-act="add"]').addEventListener('click', () => aiAddProposal(card.dataset.pid));
+            });
+        }
+
+        function aiPeriodForDate(dateStr) {
+            const d = parseYMD(dateStr);
+            if (isNaN(d)) return null;
+            return getPeriods().find(p => parseYMD(p.startDate) <= d && parseYMD(p.endDate) >= d) || null;
+        }
+
+        // Records one confirmed transaction the same way the add form does
+        function aiApplyTransaction(period, r, n) {
+            const amount = parseFloat((+r.amount).toFixed(2));
+            period.expenses = period.expenses || [];
+            period.expenses.push({
+                id: 'expense_' + Date.now() + '_' + n,
+                date: r.date, amount, description: r.description.trim(),
+                category: r.category, subcategory: r.subcategory,
+                paymentMethod: r.account, notes: 'Added with Claude',
+                sharedAllocations: [], myShare: amount
+            });
+            const sb = period.startingBalances || {};
+            const account = bankAccounts.find(a => a.name === r.account);
+            if (account) {
+                const k = account.key;
+                const up = r.category === 'Income' || account.type === 'credit' || account.type === 'loan';
+                sb[k] = parseFloat(((sb[k] || 0) + (up ? amount : -amount)).toFixed(2));
+                period.startingBalances = sb;
+            }
+        }
+
+        async function aiAddProposal(pid) {
+            const p = aiState.proposals[pid];
+            const chosen = p.rows.filter(r => r.include);
+            const bad = chosen.find(r => !(r.amount > 0) || isNaN(parseYMD(r.date)) || !r.description.trim()
+                || !CATEGORY_META[r.category] || !r.subcategory || !bankAccounts.some(a => a.name === r.account));
+            if (bad) {
+                toast('Fill in every field for the ticked transactions (date, description, amount, category, subcategory and account).', { type: 'error', duration: 5000 });
+                return;
+            }
+            const added = [], skipped = [];
+            chosen.forEach((r, n) => {
+                const period = aiPeriodForDate(r.date);
+                if (!period) { skipped.push({ ...r }); return; }
+                aiApplyTransaction(period, r, n);
+                added.push({ ...r });
+            });
+            Object.assign(p, { state: 'added', added, skipped });
+            aiRenderMessages();
+            if (!added.length) return;
+            markDirty();
+            const ok = await saveAllDataToDatabase();
+            if (aiIsMobile()) mobileRenderAll(); else loadPeriods();
+            if (ok) toast(`Added ${added.length} transaction${added.length === 1 ? '' : 's'}`, { type: 'success' });
+        }
+
+        // ---------- Summaries ----------
+        async function aiLoadSummaries() {
+            const res = await aiFetch('ai-summaries');
+            aiState.summaries = res.summaries || [];
+            // Pick up summaries being written from another device or an earlier visit
+            (res.running || []).forEach(r => {
+                if (aiState.summaryJobs[r.periodId]) return;
+                aiState.summaryJobs[r.periodId] = true;
+                aiTrackSummary(r.periodId, aiWaitForJob(r.jobId, false));
+            });
+        }
+
+        function aiTrackSummary(periodId, promise, onDone) {
+            delete aiState.summaryError[periodId];
+            promise.then(async () => {
+                try { await aiLoadSummaries(); } catch (e) {}
+                if (onDone) onDone();
+            }).catch(e => {
+                aiState.summaryError[periodId] = e.message;
+            }).finally(() => {
+                delete aiState.summaryJobs[periodId];
+                aiRerenderIfVisible();
+            });
+        }
+
+        async function aiWriteSummary(periodId) {
+            if (aiState.summaryJobs[periodId]) return;
+            aiState.summaryJobs[periodId] = true;
+            aiRerenderIfVisible();
+            try { await aiEnsureSaved(); } catch (e) {}
+            aiTrackSummary(periodId, aiRunJob({ kind: 'summary', periodId }));
+        }
+
+        // When a period has ended, write its final summary once (the first time the app opens afterwards)
+        async function aiAutoSummary() {
+            try {
+                const done = periodsAsc().filter(p => isPeriodComplete(p) && (p.expenses || []).length);
+                const last = done[done.length - 1];
+                if (!last || aiState.summaryJobs[last.id]) return;
+                const start = await aiFetch('ai-start', { method: 'POST', body: { kind: 'summary', periodId: last.id, auto: true } });
+                if (start.skipped) return;
+                aiState.summaryJobs[last.id] = true;
+                aiRerenderIfVisible();
+                aiTrackSummary(last.id, aiWaitForJob(start.jobId, !start.existing), () => {
+                    toast(`Claude's summary of ${periodName(last)} is ready`, { type: 'success', duration: 7000, action: { label: 'View', onClick: () => aiOpen('summary', last.id) } });
+                });
+            } catch (e) { /* not connected or offline: try again next time the app opens */ }
+        }
+
+        async function aiRenderSummary(body) {
+            const list = [...periodsAsc()].reverse();
+            if (!list.length) { body.innerHTML = `<div class="empty-state">Create a budget period first.</div>`; return; }
+            if (!aiState.summaries) {
+                body.innerHTML = aiWaitHtml('Loading summaries…');
+                try { await aiLoadSummaries(); }
+                catch (e) { body.innerHTML = `<div class="ai-err">${escapeHtml(e.message)}</div>`; return; }
+            }
+            const active = getActivePeriod();
+            if (!list.some(p => p.id === aiState.selectedPeriodId)) aiState.selectedPeriodId = active ? active.id : list[0].id;
+            const p = list.find(x => x.id === aiState.selectedPeriodId);
+            const s = aiState.summaries.find(x => x.periodId === p.id);
+            const writing = !!aiState.summaryJobs[p.id];
+            const err = aiState.summaryError[p.id];
+            const running = !isPeriodComplete(p);
+            const has = id => aiState.summaries.some(x => x.periodId === id);
+
+            const chips = `<div class="ai-periods">${list.slice(0, 18).map(x =>
+                `<button data-pid="${escapeHtml(x.id)}" class="${x.id === p.id ? 'active' : ''}">${escapeHtml(periodShortName(x))}${has(x.id) ? '<span class="dot"></span>' : ''}</button>`).join('')}</div>`;
+
+            let action = '';
+            if (!writing) {
+                const label = !s ? 'Write summary' : running ? 'Refresh' : 'Rewrite';
+                action = `<button class="btn ${s ? 'btn-ghost' : 'btn-primary'} btn-sm" id="ai-sum-go">${label}</button>`;
+            }
+            const when = s ? new Date(s.generatedAt) : null;
+            const meta = s
+                ? `${s.isFinal ? 'Final summary' : 'Period to date'} · written ${when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, ${when.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`
+                : running ? 'Period in progress' : 'Period complete';
+
+            let inner = '';
+            if (writing) inner = aiWaitHtml('Claude is reading your transactions and writing the summary. This usually takes a minute or two.');
+            else if (err) inner = `<div class="ai-err">${escapeHtml(err)}</div>`;
+            if (s && !writing) inner += aiSummaryHtml(s.content);
+            else if (!s && !writing) inner += `<p class="card-sub" style="margin-top:.4rem;line-height:1.6;">${running
+                ? 'No summary yet. Claude can summarise this period so far, spot patterns and compare it with previous periods. It only runs when you ask, and once automatically when the period ends.'
+                : 'No summary for this period yet.'}</p>`;
+
+            body.innerHTML = `${chips}<div class="${aiCardClass()}">
+                <div class="ai-sum-head">
+                    <div><div class="eyebrow">${escapeHtml(periodName(p))} · ${escapeHtml(periodRangeLabel(p))}</div><div class="card-sub" style="margin-top:.25rem;">${escapeHtml(meta)}</div></div>
+                    ${action}
+                </div>
+                ${inner}
+            </div>`;
+            body.querySelectorAll('.ai-periods [data-pid]').forEach(b => b.addEventListener('click', () => { aiState.selectedPeriodId = b.dataset.pid; aiRender(); }));
+            const go = body.querySelector('#ai-sum-go');
+            if (go) go.addEventListener('click', () => aiWriteSummary(p.id));
+            const sel = body.querySelector('.ai-periods .active');
+            if (sel) sel.scrollIntoView({ block: 'nearest', inline: 'center' });
+        }
+
+        function aiSummaryHtml(c) {
+            c = c || {};
+            const e = escapeHtml;
+            const sec = (title, html) => html ? `<div class="ai-sum-sec"><h4>${title}</h4>${html}</div>` : '';
+            const items = a => Array.isArray(a) ? a : [];
+            return `
+                <div class="ai-sum-headline">${e(c.headline)}</div>
+                <div class="ai-sum-overview">${e(c.overview)}</div>
+                ${sec('Highlights', items(c.highlights).length ? `<div class="ai-hl">${items(c.highlights).map(h => `<div class="${h.tone === 'good' || h.tone === 'bad' ? h.tone : ''}"><b>${e(h.title)}</b><span>${e(h.detail)}</span></div>`).join('')}</div>` : '')}
+                ${sec('Patterns', items(c.patterns).length ? `<div class="ai-pat">${items(c.patterns).map(x => `<div><b>${e(x.title)}</b><span>${e(x.detail)}</span></div>`).join('')}</div>` : '')}
+                ${sec('Compared with previous periods', items(c.comparison).length ? `<table class="ai-cmp"><thead><tr><th></th><th>This period</th><th>Before</th><th></th></tr></thead><tbody>${items(c.comparison).map(r =>
+                    `<tr><td>${e(r.metric)}</td><td data-l="Now:">${e(r.this_period)}</td><td data-l="Before:">${e(r.previous)}</td><td class="n">${e(r.note)}</td></tr>`).join('')}</tbody></table>` : '')}
+                ${sec('Watch out for', items(c.watch_outs).length ? `<ul class="ai-list">${items(c.watch_outs).map(x => `<li>${e(x)}</li>`).join('')}</ul>` : '')}
+                ${sec('Suggestions', items(c.suggestions).length ? `<ul class="ai-list">${items(c.suggestions).map(x => `<li>${e(x)}</li>`).join('')}</ul>` : '')}`;
+        }
 
         // ============================================
         // APP STARTUP
