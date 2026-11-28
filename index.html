@@ -8318,9 +8318,8 @@ function renderPeriodComparisonTable(periods) {
         function aiStartReceipt() {
             aiOpenChat();
             const file = document.getElementById('ai-file');
-            if (!file) return; // not connected yet: the panel shows how to connect
-            aiState.receiptMode = true;
-            file.click();
+            aiState.receiptMode = true; // the next photo added is sent as a receipt
+            if (file) file.click();     // otherwise the panel shows how to connect, or 📷 picks it
         }
 
         // Light formatting for Claude's replies: paragraphs, bullet/numbered lists, bold, italics
@@ -8760,7 +8759,9 @@ function renderPeriodComparisonTable(periods) {
 
         // When a period has ended, write its final summary once (the first time the app opens afterwards)
         async function aiAutoSummary() {
-            // Saved results first (for the Coming up card), then any automatic runs
+            // Connection status (so the chat opens instantly), saved results for the
+            // Coming up card, then any automatic runs
+            if (!aiState.status) await aiLoadStatus();
             try { await aiLoadSummaries(); } catch (e) {}
             aiAutoRecurring();
             try {
@@ -8831,6 +8832,7 @@ function renderPeriodComparisonTable(periods) {
                 const items = (c.items || []).slice().sort((a, b) => String(a.next_date).localeCompare(String(b.next_date)));
                 const flagged = items.filter(i => i.flag && i.flag !== 'none');
                 const subs = items.filter(i => i.kind === 'subscription'), bills = items.filter(i => i.kind !== 'subscription');
+                const isPlain = i => !i.flag || i.flag === 'none'; // flagged ones are listed under Worth a look
                 inner += `<div class="ai-sum-headline" style="font-size:1.2rem">${escapeHtml(c.headline)}</div>
                     <div class="ai-stats">
                         <div><div class="k">Subscriptions</div><div class="v">${money0(c.subscriptions_yearly_total)}<span class="card-sub">/yr</span></div></div>
@@ -8838,8 +8840,8 @@ function renderPeriodComparisonTable(periods) {
                         <div><div class="k">Found</div><div class="v">${subs.length} <span class="card-sub">subs</span> · ${bills.length} <span class="card-sub">bills</span></div></div>
                     </div>
                     ${flagged.length ? `<div class="ai-sum-sec"><h4>Worth a look</h4>${flagged.map(aiRecItemHtml).join('')}</div>` : ''}
-                    ${bills.length ? `<div class="ai-sum-sec"><h4>Bills</h4>${bills.map(aiRecItemHtml).join('')}</div>` : ''}
-                    ${subs.length ? `<div class="ai-sum-sec"><h4>Subscriptions</h4>${subs.map(aiRecItemHtml).join('')}</div>` : ''}
+                    ${bills.filter(isPlain).length ? `<div class="ai-sum-sec"><h4>Bills</h4>${bills.filter(isPlain).map(aiRecItemHtml).join('')}</div>` : ''}
+                    ${subs.filter(isPlain).length ? `<div class="ai-sum-sec"><h4>${flagged.some(i => i.kind === 'subscription') ? 'Other subscriptions' : 'Subscriptions'}</h4>${subs.filter(isPlain).map(aiRecItemHtml).join('')}</div>` : ''}
                     ${(c.suggestions || []).length ? `<div class="ai-sum-sec"><h4>Ways to cut back</h4><ul class="ai-list">${c.suggestions.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul></div>` : ''}`;
             } else if (!running) {
                 inner += `<p class="card-sub" style="line-height:1.6;margin-top:.4rem;">Claude looks through your last year of transactions for subscriptions and bills: what they cost per year, price rises, overlapping services, and ones you might have forgotten. It also learns when each one lands, so the home screen can warn you about heavy weeks. It runs once each period on its own, or whenever you ask.</p>`;
