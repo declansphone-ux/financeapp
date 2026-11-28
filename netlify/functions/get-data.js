@@ -1,8 +1,12 @@
 // netlify/functions/get-data.js
 
 const { Client } = require('pg');
+const { requireAuth } = require('../lib/auth');
 
 exports.handler = async (event, context) => {
+  const denied = requireAuth(event);
+  if (denied) return denied;
+
   // Database connection string is set as an environment variable in Netlify
   const connectionString = process.env.NETLIFY_DATABASE_URL;
   const client = new Client({
@@ -67,6 +71,7 @@ exports.handler = async (event, context) => {
         statusCode: 200,
         headers: {
             "Content-Type": "application/json",
+            "Cache-Control": "no-store",
         },
         body: JSON.stringify(fullDataObject),
     };

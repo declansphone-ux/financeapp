@@ -1,11 +1,15 @@
 // netlify/functions/save-data.js
 
 const { Client } = require('pg');
+const { requireAuth } = require('../lib/auth');
 
 exports.handler = async (event, context) => {
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: 'Method Not Allowed' };
   }
+
+  const denied = requireAuth(event);
+  if (denied) return denied;
 
   let fullDataObject;
   try {
