@@ -38,6 +38,11 @@ async function ensureAiSchema(client) {
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`);
+  await client.query(`CREATE TABLE IF NOT EXISTS ai_reports (
+    kind TEXT PRIMARY KEY,
+    content JSONB NOT NULL,
+    generated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`);
   await client.query(`CREATE TABLE IF NOT EXISTS ai_summaries (
     period_id TEXT PRIMARY KEY,
     content JSONB NOT NULL,

@@ -10,7 +10,7 @@
 const { requireAuth } = require('../lib/auth');
 const { withClient, ensureAiSchema, loadFinanceData } = require('../lib/db');
 const { loadCredential } = require('../lib/secrets');
-const { buildContext, runChat, runSummary, describeError, UserFacingError } = require('../lib/ai');
+const { buildContext, runChat, runSummary, runRecurring, runBudget, describeError, UserFacingError } = require('../lib/ai');
 
 async function finish(jobId, fields) {
   await withClient((c) => c.query(
@@ -54,7 +54,7 @@ exports.handler = async (event) => {
     if (job.kind === 'chat') {
       // The first turn takes a snapshot of the data; later turns reuse it unchanged
       const isNew = !input.context;
-      const context = input.context || buildContext(data);
+      const context = input.context || buildContext(data, { fullDetailPeriods: 6 });
       const reply = await runChat(credential, { context, messages: input.messages });
       await finish(jobId, { status: 'done', result: { ...reply, context: isNew ? context : undefined } });
     } else if (job.kind === 'summary') {
@@ -65,6 +65,17 @@ exports.handler = async (event) => {
         [job.period_id, JSON.stringify(content), isFinal]
       ));
       await finish(jobId, { status: 'done', result: { periodId: job.period_id } });
+    } else if (job.kind === 'recurring') {
+      const content = await runRecurring(credential, { data });
+      await withClient((c) => c.query(
+        `INSERT INTO ai_reports (kind, content, generated_at) VALUES ('recurring', $1, now())
+         ON CONFLICT (kind) DO UPDATE SET content = $1, generated_at = now()`,
+        [JSON.stringify(content)]
+      ));
+      await finish(jobId, { status: 'done', result: { kind: 'recurring' } });
+    } else if (job.kind === 'budget') {
+      const content = await runBudget(credential, { data, input });
+      await finish(jobId, { status: 'done', result: content });
     } else {
       throw new UserFacingError('Unknown request.');
     }

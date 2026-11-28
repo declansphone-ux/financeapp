@@ -1261,6 +1261,58 @@
         #m-app .ai-panel.open { animation: aiSheet .28s var(--ease); }
         @keyframes aiSheet { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
 
+        /* Proposed changes to existing transactions */
+        .ai-chg-title { font-size: .88rem; font-weight: 650; margin: .25rem 0 .3rem; }
+        .ai-chg-line { font-size: .84rem; color: var(--text-2); margin: .15rem 0; }
+        .ai-chg-line span { color: var(--muted); display: inline-block; min-width: 5.8rem; }
+        .ai-chg-line s { color: var(--muted); }
+        .ai-chg-line b { color: var(--text); }
+        .ai-chg-del { font-size: .84rem; color: var(--neg); font-weight: 600; }
+        .ai-chg-note { font-size: .78rem; color: var(--muted); margin-top: .25rem; }
+
+        /* AI page tabs + regular payments */
+        .ai-tabs { margin-bottom: 1rem; }
+        .ai-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .6rem; margin: .9rem 0 .2rem; }
+        .ai-stats > div { background: var(--surface-2); border-radius: 14px; padding: .75rem .9rem; }
+        .ai-stats .k { font-size: .72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+        .ai-stats .v { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; margin-top: .15rem; }
+        .ai-rec { display: flex; justify-content: space-between; gap: .8rem; padding: .65rem 0; border-top: 1px solid var(--line); align-items: flex-start; }
+        .ai-rec:first-child { border-top: none; }
+        .ai-rec .nm { font-weight: 650; font-size: .9rem; }
+        .ai-rec .sub { font-size: .78rem; color: var(--muted); margin-top: .1rem; }
+        .ai-rec .amt { text-align: right; font-weight: 650; font-size: .9rem; white-space: nowrap; }
+        .ai-rec .amt .sub { font-weight: 500; }
+        .ai-rec .note { font-size: .8rem; color: var(--text-2); margin-top: .25rem; }
+
+        /* What's left planner */
+        .ai-plan-row { display: grid; grid-template-columns: 22px 1fr 7.5rem; gap: .55rem; align-items: center; padding: .4rem 0; }
+        .ai-plan-row.off .nm { opacity: .45; text-decoration: line-through; }
+        .ai-plan-row input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); }
+        .ai-plan-row .nm { font-size: .88rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ai-plan-row .nm input { width: 100%; }
+        .ai-plan-in { width: 100%; padding: .45rem .55rem; border-radius: 9px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-size: .88rem; font-family: inherit; text-align: right; }
+        .ai-plan-row .nm .ai-plan-in { text-align: left; }
+        .ai-plan-total { display: flex; justify-content: space-between; align-items: baseline; padding: .65rem .2rem; border-top: 1px solid var(--line-strong); margin-top: .3rem; font-weight: 650; }
+        .ai-plan-total .v { font-family: var(--font-display); font-size: 1.15rem; }
+        .ai-plan-total.final { background: var(--accent-soft); border: none; border-radius: 12px; padding: .8rem .9rem; margin-top: .6rem; }
+        .ai-plan-total.final.neg { background: var(--neg-soft); }
+        .ai-plan-group { font-size: .72rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 1rem 0 .3rem; }
+
+        /* Coming up card */
+        .ai-up-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        @media (max-width: 640px) { .ai-up-cols { grid-template-columns: 1fr; } }
+        .ai-up-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .35rem; }
+        .ai-up-head b { font-size: .85rem; }
+        .ai-up-row { display: flex; justify-content: space-between; gap: .6rem; font-size: .86rem; padding: .32rem 0; border-top: 1px solid var(--line); }
+        .ai-up-row span:first-child { color: var(--muted); min-width: 3.6rem; display: inline-block; }
+
+        /* Budget suggestions in the new-period window */
+        .ai-budget { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: .75rem; margin-bottom: 1rem; }
+        .ai-budget-row { display: flex; gap: .5rem; flex-wrap: wrap; }
+        .ai-budget-row .field { flex: 1; min-width: 200px; }
+        #ai-budget-out:not(:empty) { margin-top: .65rem; font-size: .84rem; color: var(--text-2); line-height: 1.55; }
+        #ai-budget-out b { color: var(--text); }
+
         .m-ai-btn { height: 40px; padding: 0 .95rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-size: .82rem; font-weight: 650; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; font-family: inherit; }
         #m-ai .m-card { padding: 1rem; }
     </style>
@@ -1316,6 +1368,7 @@
                 <div class="card span-12" id="home-milestones"></div>
                 <div class="card span-8" id="home-heatmap"></div>
                 <div class="card span-4" id="home-categories"></div>
+                <div class="card span-12" id="home-upcoming" style="display:none"></div>
                 <div class="card span-12" id="home-balances-card"></div>
             </div>
 
@@ -1674,7 +1727,10 @@
                         <h2>New transaction</h2>
                         <div class="mobile-period-badge" id="mobile-period-badge"></div>
                     </div>
-                    <button class="m-icon-btn" onclick="mobileCloseAdd()" aria-label="Close">✕</button>
+                    <div style="display:flex;gap:.45rem;align-items:center;">
+                        <button class="m-ai-btn" style="height:36px;font-size:.78rem;" onclick="mobileCloseAdd(); aiStartReceipt();">🧾 Scan receipt</button>
+                        <button class="m-icon-btn" onclick="mobileCloseAdd()" aria-label="Close">✕</button>
+                    </div>
                 </div>
                 <div class="m-sheet-body">
                     <div id="mobile-loading-msg">Loading data…</div>
@@ -1841,6 +1897,13 @@
                 <div id="starting-balances-fields"></div>
                 <h3>Budget targets</h3>
                 <p class="small-muted" style="margin-bottom:0.75rem;">Set each as an amount or a percentage of salary.</p>
+                <div class="ai-budget">
+                    <div class="ai-budget-row">
+                        <input class="field" id="ai-budget-notes" placeholder="Anything planned this period? e.g. wedding £150, car MOT" autocomplete="off">
+                        <button type="button" class="btn btn-ghost btn-sm" id="ai-budget-btn">✦ Suggest with Claude</button>
+                    </div>
+                    <div id="ai-budget-out"></div>
+                </div>
                 <div class="form-row">
                     <div class="form-group"><label>Bills</label><div style="display:flex; gap:0.5rem;"><input type="number" id="budget-bills-amount" step="0.01" placeholder="£"><input type="number" id="budget-bills-percent" step="0.1" placeholder="%"></div></div>
                     <div class="form-group"><label>Food</label><div style="display:flex; gap:0.5rem;"><input type="number" id="budget-food-amount" step="0.01" placeholder="£"><input type="number" id="budget-food-percent" step="0.1" placeholder="%"></div></div>
@@ -4039,6 +4102,7 @@
             renderHomeMilestones();
             renderHomeHeatmap();
             renderHomeCategories(active);
+            aiRenderUpcoming();
             renderHomeAccounts();
             renderPastPeriods(container);
         }
@@ -4297,6 +4361,7 @@
             const periods = getPeriods();
             renderStartingBalancesFields(); // Render dynamic bank account fields
             document.getElementById('new-period-form').reset();
+            document.getElementById('ai-budget-out').innerHTML = '';
             const startDateInput = document.getElementById('period-start-date');
             if (periods.length > 0) {
                 const lastPeriod = periods.sort((a,b) => new Date(b.endDate) - new Date(a.endDate))[0];
@@ -6834,9 +6899,11 @@ function renderPeriodComparisonTable(periods) {
                     }).join('')}
                 </div>
 
+                <div class="m-card" id="m-upcoming" style="display:none"></div>
                 <div class="m-section-title">Recent <button class="m-link" onclick="mobileShowTab('m-activity')">See all</button></div>
                 <div class="m-card" style="padding:.2rem 1.1rem;"><div class="m-list" id="mobile-recent-list"></div></div>
             `;
+            aiRenderUpcoming();
             // Recent transactions across all periods, newest first
             const all = [];
             getPeriods().forEach(pp => (pp.expenses || []).forEach(e => all.push({ e, pid: pp.id })));
@@ -8010,6 +8077,7 @@ function renderPeriodComparisonTable(periods) {
         // Opens the summaries screen, or the chat panel, on either layout
         function aiOpen(view, periodId) {
             if (view === 'chat') return aiOpenChat();
+            aiState.page = view === 'recurring' ? 'recurring' : 'summary';
             if (periodId) aiState.selectedPeriodId = periodId;
             if (aiIsMobile()) mobileShowTab('m-ai'); else showSection('ai');
         }
@@ -8031,15 +8099,24 @@ function renderPeriodComparisonTable(periods) {
                 await aiLoadStatus();
             }
             if (!aiState.status.connected) return aiRenderConnect(host, false);
+            const page = aiState.page || 'summary';
             host.innerHTML = `
                 <div class="ai-top">
-                    <button class="btn btn-ghost btn-sm" id="ai-open-chat">💬 Chat with Claude</button>
-                    <div class="ai-conn"><span class="ai-dot"></span>Claude connected · <button id="ai-disconnect">Disconnect</button></div>
+                    <div class="seg">
+                        <button data-page="summary" class="${page === 'summary' ? 'active' : ''}">Summaries</button>
+                        <button data-page="recurring" class="${page === 'recurring' ? 'active' : ''}">Regular payments</button>
+                    </div>
+                    <div style="display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;">
+                        <button class="btn btn-ghost btn-sm" id="ai-open-chat">💬 Chat</button>
+                        <div class="ai-conn"><span class="ai-dot"></span>Connected · <button id="ai-disconnect">Disconnect</button></div>
+                    </div>
                 </div>
                 <div id="ai-body"></div>`;
+            host.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => { aiState.page = b.dataset.page; aiRender(); }));
             host.querySelector('#ai-open-chat').addEventListener('click', aiOpenChat);
             host.querySelector('#ai-disconnect').addEventListener('click', aiDisconnect);
-            aiRenderSummary(host.querySelector('#ai-body'));
+            const body = host.querySelector('#ai-body');
+            if (page === 'recurring') aiRenderRecurring(body); else aiRenderSummary(body);
         }
 
         // ---------- Floating chat panel ----------
@@ -8085,6 +8162,7 @@ function renderPeriodComparisonTable(periods) {
             document.getElementById('ai-panel').classList.remove('open');
             document.getElementById('ai-panel-backdrop').classList.remove('open');
             document.getElementById('ai-launcher').classList.remove('open');
+            aiState.receiptMode = false;
         }
         async function aiRenderPanel() {
             const body = document.getElementById('ai-panel-body');
@@ -8230,6 +8308,19 @@ function renderPeriodComparisonTable(periods) {
                 catch (e) { toast(e.message, { type: 'error' }); }
             }
             aiRenderPending();
+            if (aiState.receiptMode) {
+                aiState.receiptMode = false;
+                if (aiState.pendingImages.length) aiSendChat('Here\'s a receipt. Please log it.');
+            }
+        }
+
+        // Opens the chat and the photo picker; the picked receipt is sent straight away
+        function aiStartReceipt() {
+            aiOpenChat();
+            const file = document.getElementById('ai-file');
+            if (!file) return; // not connected yet: the panel shows how to connect
+            aiState.receiptMode = true;
+            file.click();
         }
 
         // Light formatting for Claude's replies: paragraphs, bullet/numbered lists, bold, italics
@@ -8257,9 +8348,10 @@ function renderPeriodComparisonTable(periods) {
             if (!el) return;
             if (!aiState.messages.length) {
                 el.innerHTML = `<div class="ai-empty">Ask anything about your spending, or tap 📷 to add screenshots from your banking app. Claude reads the transactions, checks them against what's already logged, and suggests what to add. Nothing is added until you confirm.
-                    <div class="ai-chips">${AI_STARTERS.map(s => `<button class="ai-chip">${escapeHtml(s)}</button>`).join('')}<button class="ai-chip" data-shot>📷 Import a bank screenshot</button></div></div>`;
+                    <div class="ai-chips">${AI_STARTERS.map(s => `<button class="ai-chip">${escapeHtml(s)}</button>`).join('')}<button class="ai-chip" data-shot>📷 Import a bank screenshot</button><button class="ai-chip" data-receipt>🧾 Scan a receipt</button></div></div>`;
                 el.querySelectorAll('.ai-chip').forEach(b => b.addEventListener('click', () => {
                     if (b.hasAttribute('data-shot')) { document.getElementById('ai-file').click(); return; }
+                    if (b.hasAttribute('data-receipt')) { aiState.receiptMode = true; document.getElementById('ai-file').click(); return; }
                     aiSendChat(b.textContent);
                 }));
                 aiRenderPending();
@@ -8279,6 +8371,7 @@ function renderPeriodComparisonTable(periods) {
                     blocks.forEach(b => {
                         if (b.type === 'text' && b.text.trim()) html += `<div class="ai-msg assistant"><div class="ai-bubble">${aiMarkdown(b.text)}</div></div>`;
                         if (b.type === 'tool_use' && b.name === 'propose_transactions') html += `<div class="ai-msg assistant" style="width:100%">${aiProposalHtml(b.id)}</div>`;
+                        if (b.type === 'tool_use' && b.name === 'propose_changes') html += `<div class="ai-msg assistant" style="width:100%">${aiChangesHtml(b.id)}</div>`;
                     });
                 }
             });
@@ -8298,6 +8391,7 @@ function renderPeriodComparisonTable(periods) {
                 .map(b => ({ type: 'tool_result', tool_use_id: b.id, content: aiToolResultText(b) }));
         }
         function aiToolResultText(b) {
+            if (b.name === 'propose_changes') return aiChangesResultText(b);
             if (b.name !== 'propose_transactions') return 'That tool is not available.';
             const p = aiState.proposals[b.id];
             if (!p || p.state === 'open') return 'The user has not added or dismissed these yet; they are still on screen.';
@@ -8335,7 +8429,10 @@ function renderPeriodComparisonTable(periods) {
                 const res = await aiRunJob(payload);
                 if (res.context) aiState.context = res.context;
                 aiState.messages.push({ role: 'assistant', content: res.content });
-                res.content.forEach(b => { if (b.type === 'tool_use' && b.name === 'propose_transactions') aiRegisterProposal(b); });
+                res.content.forEach(b => {
+                    if (b.type === 'tool_use' && b.name === 'propose_transactions') aiRegisterProposal(b);
+                    if (b.type === 'tool_use' && b.name === 'propose_changes') aiRegisterChanges(b);
+                });
                 if (res.stopReason === 'max_tokens') aiState.chatError = 'Claude\'s reply was cut short.';
             } catch (e) {
                 // Claude never saw this message, so take it back and let the user retry
@@ -8414,6 +8511,7 @@ function renderPeriodComparisonTable(periods) {
         }
 
         function aiWireProposals(root) {
+            aiWireChanges(root);
             root.querySelectorAll('.ai-prop[data-pid]').forEach(card => {
                 const p = aiState.proposals[card.dataset.pid];
                 card.querySelectorAll('[data-f]').forEach(inp => {
@@ -8449,14 +8547,153 @@ function renderPeriodComparisonTable(periods) {
                 paymentMethod: r.account, notes: 'Added with Claude',
                 sharedAllocations: [], myShare: amount
             });
-            const sb = period.startingBalances || {};
-            const account = bankAccounts.find(a => a.name === r.account);
-            if (account) {
-                const k = account.key;
-                const up = r.category === 'Income' || account.type === 'credit' || account.type === 'loan';
-                sb[k] = parseFloat(((sb[k] || 0) + (up ? amount : -amount)).toFixed(2));
-                period.startingBalances = sb;
+            aiBalanceEffect(period, r.account, r.category, amount, 1);
+        }
+
+        // A transaction's effect on its period's balances, as the add form applies it.
+        // sign 1 applies it, -1 reverses it.
+        function aiBalanceEffect(period, accountName, category, amount, sign) {
+            const account = bankAccounts.find(a => a.name === accountName);
+            if (!account) return;
+            const sb = period.startingBalances || (period.startingBalances = {});
+            const up = category === 'Income' || account.type === 'credit' || account.type === 'loan';
+            sb[account.key] = parseFloat(((sb[account.key] || 0) + sign * (up ? amount : -amount)).toFixed(2));
+        }
+
+        // ---------- Proposed changes to existing transactions ----------
+        function aiFindExpense(id) {
+            for (const period of getPeriods()) {
+                const expense = (period.expenses || []).find(e => e.id === id);
+                if (expense) return { period, expense };
             }
+            return null;
+        }
+        function aiRegisterChanges(b) {
+            const rows = ((b.input && b.input.changes) || []).map(c => {
+                const loc = aiFindExpense(c.transaction_id);
+                return {
+                    id: c.transaction_id,
+                    action: c.action === 'delete' ? 'delete' : 'update',
+                    next: {
+                        date: String(c.date || '').slice(0, 10), description: String(c.description || ''),
+                        amount: Math.abs(Number(c.amount) || 0), category: c.category, subcategory: String(c.subcategory || ''),
+                        account: aiMatchAccount(c.account) || String(c.account || '')
+                    },
+                    reason: String(c.reason || ''),
+                    before: loc ? { ...loc.expense } : null,
+                    include: !!loc
+                };
+            });
+            aiState.proposals[b.id] = { type: 'changes', rows, state: 'open', applied: [], skipped: [] };
+        }
+
+        // The fields an update would change, as [label, before, after]
+        function aiChangedFields(r) {
+            const b = r.before, n = r.next, out = [];
+            if (!b) return out;
+            const cat = x => `${x.category} › ${x.subcategory || '–'}`;
+            if (n.date !== String(b.date).slice(0, 10)) out.push(['Date', shortDate(b.date), shortDate(n.date)]);
+            if (n.description.trim() !== String(b.description || '').trim()) out.push(['Description', b.description, n.description]);
+            if (Math.abs(n.amount - Number(b.amount)) > 0.004) out.push(['Amount', money(b.amount, { keepPence: true }), money(n.amount, { keepPence: true })]);
+            if (n.category !== b.category || n.subcategory !== (b.subcategory || '')) out.push(['Category', cat(b), cat(n)]);
+            if (n.account !== b.paymentMethod) out.push(['Account', b.paymentMethod, n.account]);
+            return out;
+        }
+
+        function aiChangesHtml(id) {
+            const p = aiState.proposals[id];
+            if (!p) return '';
+            const e = escapeHtml;
+            if (p.state === 'dismissed') return `<div class="ai-prop"><div class="ai-prop-done">Dismissed ${p.rows.length} suggested change${p.rows.length === 1 ? '' : 's'}.</div></div>`;
+            if (p.state === 'applied') {
+                return `<div class="ai-prop"><div class="ai-prop-done">✓ Applied ${p.applied.length} change${p.applied.length === 1 ? '' : 's'}.`
+                    + (p.skipped.length ? ` ${p.skipped.length} not applied: ${p.skipped.map(x => e(x.reason)).join('; ')}.` : '') + '</div></div>';
+            }
+            const included = p.rows.filter(r => r.include).length;
+            return `<div class="ai-prop" data-cid="${e(id)}">
+                <div class="ai-prop-head"><span>Suggested changes</span><span class="card-sub">${included} of ${p.rows.length} selected</span></div>
+                ${p.rows.map((r, i) => {
+                    const b = r.before;
+                    const title = b ? `${e(b.description || 'Transaction')} · ${money(b.amount, { keepPence: true })} · ${shortDate(b.date)}` : 'Transaction not found';
+                    let body;
+                    if (!b) body = `<div class="ai-chg-note">It may have been deleted or changed already.</div>`;
+                    else if (r.action === 'delete') body = `<div class="ai-chg-del">Delete this transaction</div>`;
+                    else {
+                        const diffs = aiChangedFields(r);
+                        body = diffs.length ? diffs.map(d => `<div class="ai-chg-line"><span>${d[0]}</span><s>${e(d[1])}</s> → <b>${e(d[2])}</b></div>`).join('')
+                            : `<div class="ai-chg-note">No differences from what's saved.</div>`;
+                    }
+                    return `<div class="ai-prop-row ${r.include ? '' : 'off'}">
+                        <input type="checkbox" data-ci="${i}" ${r.include ? 'checked' : ''} ${b ? '' : 'disabled'} aria-label="Include">
+                        <div><div class="ai-chg-title">${title}</div>${body}${r.reason ? `<div class="ai-chg-note">${e(r.reason)}</div>` : ''}</div>
+                    </div>`;
+                }).join('')}
+                <div class="ai-prop-actions">
+                    <button class="btn btn-ghost btn-sm" data-cact="dismiss">Dismiss</button>
+                    <button class="btn btn-primary btn-sm" data-cact="apply" ${included ? '' : 'disabled'}>Apply ${included} change${included === 1 ? '' : 's'}</button>
+                </div>
+            </div>`;
+        }
+
+        function aiWireChanges(root) {
+            root.querySelectorAll('.ai-prop[data-cid]').forEach(card => {
+                const p = aiState.proposals[card.dataset.cid];
+                card.querySelectorAll('[data-ci]').forEach(inp => inp.addEventListener('change', () => { p.rows[+inp.dataset.ci].include = inp.checked; aiRenderMessages(); }));
+                card.querySelector('[data-cact="dismiss"]').addEventListener('click', () => { p.state = 'dismissed'; aiRenderMessages(); });
+                card.querySelector('[data-cact="apply"]').addEventListener('click', () => aiApplyChanges(card.dataset.cid));
+            });
+        }
+
+        // Applies one change. Returns null on success, or the reason it was skipped.
+        function aiApplyChange(r) {
+            const loc = aiFindExpense(r.id);
+            if (!loc) return 'not found';
+            const { period: from, expense: ex } = loc;
+            if (r.action === 'delete') { removeExpenseFromPeriod(from, r.id); return null; }
+            const n = r.next;
+            if (!(n.amount > 0) || isNaN(parseYMD(n.date)) || !n.description.trim() || !CATEGORY_META[n.category]
+                || !bankAccounts.some(a => a.name === n.account)) return `${ex.description}: incomplete details`;
+            const to = aiPeriodForDate(n.date);
+            if (!to) return `${ex.description}: no budget period covers ${shortDate(n.date)}`;
+            const shared = (ex.sharedAllocations || []).length > 0;
+            const moneyMoved = Math.abs(n.amount - Number(ex.amount)) > 0.004 || n.account !== ex.paymentMethod
+                || (n.category === 'Income') !== (ex.category === 'Income') || to !== from;
+            if (shared && moneyMoved) return `${ex.description} is split with friends, so change its amount, account or date in the app`;
+            aiBalanceEffect(from, ex.paymentMethod, ex.category, Number(ex.amount), -1);
+            Object.assign(ex, { date: n.date, description: n.description.trim(), amount: parseFloat(n.amount.toFixed(2)),
+                category: n.category, subcategory: n.subcategory, paymentMethod: n.account });
+            if (!shared) ex.myShare = ex.amount;
+            if (to !== from) { from.expenses = from.expenses.filter(x => x !== ex); (to.expenses = to.expenses || []).push(ex); }
+            aiBalanceEffect(to, ex.paymentMethod, ex.category, ex.amount, 1);
+            return null;
+        }
+
+        async function aiApplyChanges(cid) {
+            const p = aiState.proposals[cid];
+            const applied = [], skipped = [];
+            p.rows.filter(r => r.include).forEach(r => {
+                const why = aiApplyChange(r);
+                if (why) skipped.push({ ...r, reason: why }); else applied.push(r);
+            });
+            Object.assign(p, { state: 'applied', applied, skipped });
+            aiRenderMessages();
+            if (!applied.length) return;
+            markDirty();
+            const ok = await saveAllDataToDatabase();
+            if (aiIsMobile()) mobileRenderAll(); else loadPeriods();
+            if (ok) toast(`Applied ${applied.length} change${applied.length === 1 ? '' : 's'}`, { type: 'success' });
+        }
+
+        function aiChangesResultText(b) {
+            const p = aiState.proposals[b.id];
+            if (!p || p.state === 'open') return 'The user has not applied or dismissed these changes yet; they are still on screen.';
+            if (p.state === 'dismissed') return 'The user dismissed these changes. Nothing was changed.';
+            const line = r => r.action === 'delete' ? `deleted ${r.id}` : `updated ${r.id} to ${r.next.date} | £${r.next.amount.toFixed(2)} | ${r.next.category} > ${r.next.subcategory} | ${r.next.description} | ${r.next.account}`;
+            let t = p.applied.length ? `Applied ${p.applied.length} change(s):\n${p.applied.map(line).join('\n')}` : 'No changes were applied.';
+            if (p.skipped.length) t += `\nNot applied: ${p.skipped.map(r => `${r.id} (${r.reason})`).join('; ')}`;
+            const left = p.rows.length - p.applied.length - p.skipped.length;
+            if (left > 0) t += `\n${left} ${left === 1 ? 'was' : 'were'} left out by the user.`;
+            return t;
         }
 
         async function aiAddProposal(pid) {
@@ -8488,6 +8725,9 @@ function renderPeriodComparisonTable(periods) {
         async function aiLoadSummaries() {
             const res = await aiFetch('ai-summaries');
             aiState.summaries = res.summaries || [];
+            aiState.reports = res.reports || {};
+            aiState.planner = null; // rebuilt from saved tweaks + the latest payments
+            aiRenderUpcoming();
             // Pick up summaries being written from another device or an earlier visit
             (res.running || []).forEach(r => {
                 if (aiState.summaryJobs[r.periodId]) return;
@@ -8506,6 +8746,7 @@ function renderPeriodComparisonTable(periods) {
             }).finally(() => {
                 delete aiState.summaryJobs[periodId];
                 aiRerenderIfVisible();
+                aiRenderUpcoming();
             });
         }
 
@@ -8519,6 +8760,9 @@ function renderPeriodComparisonTable(periods) {
 
         // When a period has ended, write its final summary once (the first time the app opens afterwards)
         async function aiAutoSummary() {
+            // Saved results first (for the Coming up card), then any automatic runs
+            try { await aiLoadSummaries(); } catch (e) {}
+            aiAutoRecurring();
             try {
                 const done = periodsAsc().filter(p => isPeriodComplete(p) && (p.expenses || []).length);
                 const last = done[done.length - 1];
@@ -8532,6 +8776,255 @@ function renderPeriodComparisonTable(periods) {
                 });
             } catch (e) { /* not connected or offline: try again next time the app opens */ }
         }
+
+        // ---------- Regular payments ----------
+        const AI_REC = '__recurring'; // tracked alongside summaries under this id
+
+        // Learn regular payments once per budget period, quietly
+        async function aiAutoRecurring() {
+            const active = getActivePeriod();
+            if (!active || aiState.summaryJobs[AI_REC]) return;
+            try {
+                const start = await aiFetch('ai-start', { method: 'POST', body: { kind: 'recurring', since: String(active.startDate).slice(0, 10) } });
+                if (start.skipped) return;
+                aiState.summaryJobs[AI_REC] = true;
+                aiTrackSummary(AI_REC, aiWaitForJob(start.jobId, !start.existing));
+            } catch (e) { /* not connected or offline */ }
+        }
+        async function aiRunRecurring() {
+            if (aiState.summaryJobs[AI_REC]) return;
+            aiState.summaryJobs[AI_REC] = true;
+            aiRerenderIfVisible();
+            try { await aiEnsureSaved(); } catch (e) {}
+            aiTrackSummary(AI_REC, aiRunJob({ kind: 'recurring' }));
+        }
+
+        const AI_FREQ = { weekly: 'Weekly', monthly: 'Monthly', quarterly: 'Every 3 months', yearly: 'Yearly' };
+        const AI_FLAG = { price_rise: ['Price up', 'warn'], overlap: ['Overlaps', 'warn'], possibly_unused: ['Still using?', ''], stopped: ['Stopped?', ''] };
+
+        function aiRecItemHtml(it) {
+            const e = escapeHtml, f = AI_FLAG[it.flag];
+            return `<div class="ai-rec">
+                <div style="min-width:0">
+                    <div class="nm">${e(it.name)} ${f ? `<span class="pill ${f[1]}" style="margin-left:.3rem">${f[0]}</span>` : ''}</div>
+                    <div class="sub">${AI_FREQ[it.frequency] || ''} · ${e(it.account)}${it.flag !== 'stopped' ? ` · next ${shortDate(it.next_date)}` : ''}</div>
+                    ${it.note ? `<div class="note">${e(it.note)}</div>` : ''}
+                </div>
+                <div class="amt">${money(it.amount, { keepPence: true })}${it.previous_amount > 0 && it.flag === 'price_rise' ? `<div class="sub">was ${money(it.previous_amount, { keepPence: true })}</div>` : ''}<div class="sub">${money0(it.yearly_cost)}/yr</div></div>
+            </div>`;
+        }
+
+        async function aiRenderRecurring(body) {
+            if (!aiState.summaries) {
+                body.innerHTML = aiWaitHtml('Loading…');
+                try { await aiLoadSummaries(); }
+                catch (e) { body.innerHTML = `<div class="ai-err">${escapeHtml(e.message)}</div>`; return; }
+            }
+            const rep = aiState.reports && aiState.reports.recurring;
+            const c = rep ? rep.content : null;
+            const running = !!aiState.summaryJobs[AI_REC];
+            const err = aiState.summaryError[AI_REC];
+            let inner = '';
+            if (running) inner = aiWaitHtml('Claude is going through a year of transactions to find your regular payments. This takes a minute or two.');
+            else if (err) inner = `<div class="ai-err">${escapeHtml(err)}</div>`;
+            if (c && !running) {
+                const items = (c.items || []).slice().sort((a, b) => String(a.next_date).localeCompare(String(b.next_date)));
+                const flagged = items.filter(i => i.flag && i.flag !== 'none');
+                const subs = items.filter(i => i.kind === 'subscription'), bills = items.filter(i => i.kind !== 'subscription');
+                inner += `<div class="ai-sum-headline" style="font-size:1.2rem">${escapeHtml(c.headline)}</div>
+                    <div class="ai-stats">
+                        <div><div class="k">Subscriptions</div><div class="v">${money0(c.subscriptions_yearly_total)}<span class="card-sub">/yr</span></div></div>
+                        <div><div class="k">All regular payments</div><div class="v">${money0(c.regular_monthly_total)}<span class="card-sub">/mo</span></div></div>
+                        <div><div class="k">Found</div><div class="v">${subs.length} <span class="card-sub">subs</span> · ${bills.length} <span class="card-sub">bills</span></div></div>
+                    </div>
+                    ${flagged.length ? `<div class="ai-sum-sec"><h4>Worth a look</h4>${flagged.map(aiRecItemHtml).join('')}</div>` : ''}
+                    ${bills.length ? `<div class="ai-sum-sec"><h4>Bills</h4>${bills.map(aiRecItemHtml).join('')}</div>` : ''}
+                    ${subs.length ? `<div class="ai-sum-sec"><h4>Subscriptions</h4>${subs.map(aiRecItemHtml).join('')}</div>` : ''}
+                    ${(c.suggestions || []).length ? `<div class="ai-sum-sec"><h4>Ways to cut back</h4><ul class="ai-list">${c.suggestions.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul></div>` : ''}`;
+            } else if (!running) {
+                inner += `<p class="card-sub" style="line-height:1.6;margin-top:.4rem;">Claude looks through your last year of transactions for subscriptions and bills: what they cost per year, price rises, overlapping services, and ones you might have forgotten. It also learns when each one lands, so the home screen can warn you about heavy weeks. It runs once each period on its own, or whenever you ask.</p>`;
+            }
+            const when = rep ? new Date(rep.generatedAt) : null;
+            body.innerHTML = `<div class="${aiCardClass()}">
+                <div class="ai-sum-head">
+                    <div><div class="eyebrow">Subscriptions & bills</div><div class="card-sub" style="margin-top:.25rem;">${when ? `Checked ${when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : 'Not checked yet'}</div></div>
+                    ${running ? '' : `<button class="btn ${c ? 'btn-ghost' : 'btn-primary'} btn-sm" id="ai-rec-go">${c ? 'Refresh' : 'Check now'}</button>`}
+                </div>
+                ${inner}
+            </div>
+            <div class="${aiCardClass()}" id="ai-planner" style="margin-top:1rem;"></div>`;
+            const go = body.querySelector('#ai-rec-go');
+            if (go) go.addEventListener('click', aiRunRecurring);
+            aiRenderPlanner(body.querySelector('#ai-planner'));
+        }
+
+        // ---------- What's left planner (no Claude; just maths on your numbers) ----------
+        function aiPlannerDefaults() {
+            const p = getActivePeriod() || {};
+            const b = p.budgets || {};
+            const c = aiState.reports && aiState.reports.recurring ? aiState.reports.recurring.content : null;
+            const items = c ? (c.items || []).filter(i => i.flag !== 'stopped').map(i => ({
+                name: i.name, kind: i.kind === 'subscription' ? 'subscription' : 'bill', on: true,
+                amount: Math.round((Number(i.yearly_cost) || 0) / 12 * 100) / 100
+            })) : [];
+            return { income: Number(p.salary) || 0, food: Number(b.food) || 0, wants: Number(b.wants) || 0, items, extras: [] };
+        }
+        function aiPlannerLoad() {
+            const d = aiPlannerDefaults();
+            let saved = null;
+            try { saved = JSON.parse(localStorage.getItem('aiPlanner') || 'null'); } catch (e) {}
+            if (!saved) return d;
+            // Keep the user's tweaks, but pick up payments found since
+            const byName = {};
+            (saved.items || []).forEach(i => { byName[i.kind + '|' + i.name] = i; });
+            d.items = d.items.map(i => byName[i.kind + '|' + i.name] ? { ...i, on: byName[i.kind + '|' + i.name].on, amount: byName[i.kind + '|' + i.name].amount } : i);
+            ['income', 'food', 'wants'].forEach(k => { if (typeof saved[k] === 'number') d[k] = saved[k]; });
+            d.extras = Array.isArray(saved.extras) ? saved.extras : [];
+            return d;
+        }
+        function aiPlannerSave(st) { try { localStorage.setItem('aiPlanner', JSON.stringify(st)); } catch (e) {} }
+
+        function aiRenderPlanner(el) {
+            if (!el) return;
+            const st = aiState.planner || (aiState.planner = aiPlannerLoad());
+            const e = escapeHtml;
+            const num = v => (Math.round((Number(v) || 0) * 100) / 100).toString();
+            const row = (key, label, value, check) => `<div class="ai-plan-row ${check === false ? 'off' : ''}">
+                ${check === undefined ? '<span></span>' : `<input type="checkbox" data-pk="${key}" ${check ? 'checked' : ''} aria-label="Include">`}
+                <div class="nm">${label}</div>
+                <input class="ai-plan-in" type="number" inputmode="decimal" step="0.01" data-pv="${key}" value="${num(value)}" aria-label="Monthly amount">
+            </div>`;
+            const group = kind => st.items.map((it, i) => it.kind === kind ? row('i' + i, e(it.name), it.amount, it.on) : '').join('');
+            el.innerHTML = `
+                <div class="ai-sum-head">
+                    <div><div class="card-title">What's left each month</div><div class="card-sub" style="margin-top:.2rem;">Try changes, like the rent on a new place. This doesn't touch your real data.</div></div>
+                    <button class="btn btn-ghost btn-sm" id="ai-plan-reset">Reset</button>
+                </div>
+                ${row('income', '<b>Monthly income</b>', st.income)}
+                ${st.items.some(i => i.kind === 'bill') ? `<div class="ai-plan-group">Bills</div>${group('bill')}` : ''}
+                ${st.items.some(i => i.kind === 'subscription') ? `<div class="ai-plan-group">Subscriptions</div>${group('subscription')}` : ''}
+                ${!st.items.length ? `<div class="card-sub" style="margin:.6rem 0;">Run the regular payments check above to fill in your bills and subscriptions, or add costs yourself.</div>` : ''}
+                <div class="ai-plan-group">Your own costs</div>
+                ${st.extras.map((x, i) => `<div class="ai-plan-row">
+                    <button class="icon-btn-sm danger" data-px="${i}" aria-label="Remove" style="width:22px;height:22px;font-size:.7rem;">✕</button>
+                    <div class="nm"><input class="ai-plan-in" data-pn="${i}" value="${e(x.name)}" placeholder="e.g. New rent"></div>
+                    <input class="ai-plan-in" type="number" inputmode="decimal" step="0.01" data-pv="x${i}" value="${num(x.amount)}" aria-label="Monthly amount">
+                </div>`).join('')}
+                <button class="btn btn-ghost btn-sm" id="ai-plan-add" style="margin-top:.35rem;">+ Add a cost</button>
+                <div class="ai-plan-total"><span>Regular payments</span><span class="v" id="ai-pt-reg"></span></div>
+                <div class="ai-plan-total"><span>Left after regular payments</span><span class="v" id="ai-pt-left"></span></div>
+                ${row('food', 'Food budget', st.food)}
+                ${row('wants', 'Wants budget', st.wants)}
+                <div class="ai-plan-total final" id="ai-pt-final-wrap"><span>Left to save</span><span class="v" id="ai-pt-final"></span></div>`;
+
+            const totals = () => {
+                const reg = sum(st.items.filter(i => i.on), i => Number(i.amount) || 0) + sum(st.extras, x => Number(x.amount) || 0);
+                const left = (Number(st.income) || 0) - reg;
+                const fin = left - (Number(st.food) || 0) - (Number(st.wants) || 0);
+                el.querySelector('#ai-pt-reg').textContent = money(-reg);
+                el.querySelector('#ai-pt-left').textContent = money(left);
+                el.querySelector('#ai-pt-final').textContent = money(fin) + (st.income > 0 ? ` · ${Math.round(fin / st.income * 100)}%` : '');
+                el.querySelector('#ai-pt-final-wrap').classList.toggle('neg', fin < 0);
+            };
+            el.querySelectorAll('[data-pv]').forEach(inp => inp.addEventListener('input', () => {
+                const k = inp.dataset.pv, v = parseFloat(inp.value) || 0;
+                if (k[0] === 'i' && k !== 'income') st.items[+k.slice(1)].amount = v;
+                else if (k[0] === 'x') st.extras[+k.slice(1)].amount = v;
+                else st[k] = v;
+                aiPlannerSave(st); totals();
+            }));
+            el.querySelectorAll('[data-pk]').forEach(inp => inp.addEventListener('change', () => {
+                st.items[+inp.dataset.pk.slice(1)].on = inp.checked; aiPlannerSave(st); aiRenderPlanner(el);
+            }));
+            el.querySelectorAll('[data-pn]').forEach(inp => inp.addEventListener('input', () => { st.extras[+inp.dataset.pn].name = inp.value; aiPlannerSave(st); }));
+            el.querySelectorAll('[data-px]').forEach(b => b.addEventListener('click', () => { st.extras.splice(+b.dataset.px, 1); aiPlannerSave(st); aiRenderPlanner(el); }));
+            el.querySelector('#ai-plan-add').addEventListener('click', () => {
+                st.extras.push({ name: '', amount: 0 }); aiPlannerSave(st); aiRenderPlanner(el);
+                const ins = el.querySelectorAll('[data-pn]'); if (ins.length) ins[ins.length - 1].focus();
+            });
+            el.querySelector('#ai-plan-reset').addEventListener('click', () => {
+                try { localStorage.removeItem('aiPlanner'); } catch (e) {}
+                aiState.planner = aiPlannerDefaults(); aiRenderPlanner(el);
+            });
+            totals();
+        }
+
+        // ---------- Coming up (home screen) ----------
+        function aiNextDate(d, freq, anchorDay) {
+            if (freq === 'weekly') return addDays(d, 7);
+            const months = freq === 'monthly' ? 1 : freq === 'quarterly' ? 3 : 12;
+            const y = d.getFullYear(), m = d.getMonth() + months;
+            const last = new Date(y, m + 1, 0).getDate();
+            return new Date(y, m, Math.min(anchorDay, last));
+        }
+        // Expected payments from today for the next `days` days
+        function aiUpcomingPayments(days) {
+            const rep = aiState.reports && aiState.reports.recurring;
+            if (!rep) return [];
+            const today = todayLocal(), end = addDays(today, days - 1), out = [];
+            (rep.content.items || []).forEach(it => {
+                if (it.flag === 'stopped') return;
+                let d = parseYMD(it.next_date);
+                if (isNaN(d)) return;
+                const anchor = d.getDate();
+                for (let n = 0; d < today && n < 60; n++) d = aiNextDate(d, it.frequency, anchor);
+                for (let n = 0; d <= end && n < 60; n++) { out.push({ date: d, name: it.name, amount: Number(it.amount) || 0 }); d = aiNextDate(d, it.frequency, anchor); }
+            });
+            return out.sort((a, b) => a.date - b.date);
+        }
+        function aiRenderUpcoming() {
+            const el = document.getElementById(aiIsMobile() ? 'm-upcoming' : 'home-upcoming');
+            if (!el) return;
+            const rep = aiState.reports && aiState.reports.recurring;
+            if (!rep) { el.style.display = 'none'; return; }
+            const list = aiUpcomingPayments(14);
+            const split = addDays(todayLocal(), 7);
+            const normalWeek = (Number(rep.content.regular_monthly_total) || 0) * 12 / 52;
+            const col = (title, items) => {
+                const total = sum(items, x => x.amount);
+                const heavy = items.length && total > Math.max(normalWeek * 1.5, 50);
+                return `<div>
+                    <div class="ai-up-head"><b>${title}</b><span>${heavy ? '<span class="pill warn">Heavy week</span> ' : ''}<b>${money0(total)}</b></span></div>
+                    ${items.length ? items.map(x => `<div class="ai-up-row"><span>${x.date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' })}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(x.name)}</span><span>${money(x.amount)}</span></div>`).join('')
+                        : '<div class="card-sub" style="padding:.35rem 0;">Nothing due</div>'}
+                    ${heavy ? `<div class="card-sub" style="margin-top:.35rem;color:var(--warn);">About ${(total / Math.max(1, normalWeek)).toFixed(1)}× a normal week. Keep spending light.</div>` : ''}
+                </div>`;
+            };
+            el.style.display = '';
+            el.innerHTML = `<div class="card-head" style="margin-bottom:.7rem;">
+                    <div><div class="card-title">Coming up</div><div class="card-sub">Regular payments due in the next two weeks, learned by Claude</div></div>
+                    <button class="btn btn-ghost btn-sm" data-up-all>All</button>
+                </div>
+                <div class="ai-up-cols">${col('Next 7 days', list.filter(x => x.date < split))}${col('The week after', list.filter(x => x.date >= split))}</div>`;
+            el.querySelector('[data-up-all]').addEventListener('click', () => aiOpen('recurring'));
+        }
+
+        // ---------- Suggested budgets (new period window) ----------
+        async function aiSuggestBudgets() {
+            const out = document.getElementById('ai-budget-out');
+            const btn = document.getElementById('ai-budget-btn');
+            const val = id => document.getElementById(id).value;
+            if (!val('period-start-date')) return;
+            btn.disabled = true;
+            out.innerHTML = aiWaitHtml('Claude is looking at your recent periods and bills…');
+            try {
+                await aiEnsureSaved();
+                const r = await aiRunJob({ kind: 'budget', startDate: val('period-start-date'), endDate: val('period-end-date') || undefined,
+                    salary: parseFloat(val('period-salary')) || 0, notes: val('ai-budget-notes') });
+                const labels = { bills: 'Bills', food: 'Food', wants: 'Wants' };
+                Object.keys(labels).forEach(k => {
+                    document.getElementById(`budget-${k}-amount`).value = Math.round(Number(r[k].amount) || 0);
+                    document.getElementById(`budget-${k}-percent`).value = '';
+                });
+                out.innerHTML = Object.keys(labels).map(k => `<div><b>${labels[k]} ${money0(r[k].amount)}</b> · ${escapeHtml(r[k].reason)}</div>`).join('')
+                    + (r.note ? `<div style="margin-top:.35rem;">${escapeHtml(r.note)}</div>` : '')
+                    + `<div class="card-sub" style="margin-top:.35rem;">Filled in below. Change anything before creating the period.</div>`;
+            } catch (e) {
+                out.innerHTML = `<div class="ai-err">${escapeHtml(e.notConnected ? 'Connect Claude in the AI tab first.' : e.message)}</div>`;
+            }
+            btn.disabled = false;
+        }
+        document.getElementById('ai-budget-btn').addEventListener('click', aiSuggestBudgets);
 
         async function aiRenderSummary(body) {
             const list = [...periodsAsc()].reverse();
