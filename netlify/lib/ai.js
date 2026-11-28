@@ -3,12 +3,24 @@
 const AnthropicModule = require('@anthropic-ai/sdk');
 const Anthropic = AnthropicModule.default || AnthropicModule;
 
-const MODEL = 'claude-opus-5-5';
+// Claude Haiku 5.5 by default: the low-cost model. To use a more capable one,
+// set CLAUDE_MODEL in Netlify to claude-sonnet-5-5 or claude-opus-5-5 and redeploy.
+const MODELS = ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'];
+const MODEL = MODELS.includes(process.env.CLAUDE_MODEL) ? process.env.CLAUDE_MODEL : 'claude-haiku-5-5';
 const CATEGORIES = ['Bills/Subscriptions', 'Food', 'Wants', 'One-off Needs', 'Unexpected', 'Income'];
-const BETAS = [
-  'server-side-fallback-2026-07-01',     // re-run on another model if a safety check declines
-  'thinking-binding-controls-2026-08-01', // degrade instead of failing if chat history ever mismatches
-];
+
+// Request options that depend on the model. Haiku has no server-side refusal
+// fallback, so the fallback beta is only sent for Sonnet and Opus.
+function modelOptions() {
+  const betas = ['thinking-binding-controls-2026-08-01']; // degrade instead of failing if chat history ever mismatches
+  const opts = { model: MODEL };
+  if (MODEL !== 'claude-haiku-5-5') {
+    betas.push('server-side-fallback-2026-07-01'); // re-run on another model if a safety check declines
+    opts.fallbacks = 'default';
+  }
+  opts.betas = betas;
+  return opts;
+}
 
 function makeClient(credential) {
   return new Anthropic({ apiKey: credential, maxRetries: 2, timeout: 5 * 60 * 1000 });
@@ -198,10 +210,8 @@ function echoSafeContent(content) {
 async function runChat(credential, { context, messages }) {
   const client = makeClient(credential);
   const response = await client.beta.messages.create({
-    model: MODEL,
+    ...modelOptions(),
     max_tokens: 16000,
-    betas: BETAS,
-    fallbacks: 'default',
     thinking: { type: 'adaptive', block_binding: { prefix_mismatch_behavior: 'drop_block' } },
     output_config: { effort: 'medium' },
     cache_control: { type: 'ephemeral' },
@@ -290,10 +300,8 @@ Cover:
 
 Use real figures from the data. Keep every field short and readable on a phone. Leave a list empty if there is nothing worth saying.`;
   const response = await client.beta.messages.create({
-    model: MODEL,
+    ...modelOptions(),
     max_tokens: 16000,
-    betas: BETAS,
-    fallbacks: 'default',
     thinking: { type: 'adaptive' },
     output_config: { effort: 'high', format: { type: 'json_schema', schema: SUMMARY_SCHEMA } },
     system: 'You are a careful personal-finance analyst writing for the owner of this budgeting app. Base everything on the data provided and do your arithmetic carefully.',
