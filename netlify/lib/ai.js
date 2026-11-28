@@ -299,19 +299,30 @@ Cover:
 - Watch-outs and a few specific, practical suggestions.
 
 Use real figures from the data. Keep every field short and readable on a phone. Leave a list empty if there is nothing worth saying.`;
-  const response = await client.beta.messages.create({
+  // Streamed so a long answer can't hit a request timeout. Haiku thinks at
+  // medium effort here; at high it can spend the whole allowance thinking.
+  const request = (effort) => client.beta.messages.stream({
     ...modelOptions(),
-    max_tokens: 16000,
+    max_tokens: 64000,
     thinking: { type: 'adaptive' },
-    output_config: { effort: 'high', format: { type: 'json_schema', schema: SUMMARY_SCHEMA } },
+    output_config: { effort, format: { type: 'json_schema', schema: SUMMARY_SCHEMA } },
     system: 'You are a careful personal-finance analyst writing for the owner of this budgeting app. Base everything on the data provided and do your arithmetic carefully.',
     messages: [{
       role: 'user',
       content: `THE USER'S DATA:\n${buildContext(data, { fullDetailPeriods: 7 })}\n\n${prompt}`,
     }],
-  });
+  }).finalMessage();
+
+  let response = await request(MODEL === 'claude-haiku-5-5' ? 'medium' : 'high');
+  if (response.stop_reason === 'max_tokens') {
+    console.warn('Summary hit max_tokens; retrying at low effort. Usage:', JSON.stringify(response.usage));
+    response = await request('low');
+  }
   if (response.stop_reason === 'refusal') throw new UserFacingError('Claude declined to write this summary.');
-  if (response.stop_reason === 'max_tokens') throw new UserFacingError('The summary was too long. Try again.');
+  if (response.stop_reason === 'max_tokens') {
+    console.error('Summary hit max_tokens again. Usage:', JSON.stringify(response.usage));
+    throw new UserFacingError('Claude ran out of room writing the summary. Try again.');
+  }
   const text = response.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
   let content;
   try { content = JSON.parse(text); } catch (e) { throw new UserFacingError('The summary came back in the wrong format. Try again.'); }
