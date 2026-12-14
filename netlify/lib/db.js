@@ -68,4 +68,18 @@ async function loadFinanceData(client) {
   return { periods, subcategories, bankAccounts };
 }
 
-module.exports = { withClient, ensureAiSchema, loadFinanceData };
+// Tables for the daily to-do list and the cached Life Tracker feed.
+async function ensureDailySchema(client) {
+  await client.query(`CREATE TABLE IF NOT EXISTS daily_log (
+    date TEXT PRIMARY KEY,
+    data JSONB NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`);
+  await client.query(`CREATE TABLE IF NOT EXISTS health_cache (
+    id INT PRIMARY KEY,
+    data JSONB NOT NULL,
+    fetched_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`);
+}
+
+module.exports = { withClient, ensureAiSchema, ensureDailySchema, loadFinanceData };
