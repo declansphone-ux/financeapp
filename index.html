@@ -1384,6 +1384,10 @@
         .dd-note { font-size: .78rem; color: var(--muted); line-height: 1.5; }
         .dd-run { display: flex; justify-content: space-between; gap: .6rem; padding: .5rem 0; border-top: 1px solid var(--line); font-size: .88rem; }
         .dd-run:first-of-type { border-top: none; }
+        .dd-prev { display: flex; justify-content: space-between; align-items: center; gap: .6rem; margin-top: .65rem; padding: .5rem .7rem; border-radius: 10px; background: var(--surface-2); font-size: .8rem; color: var(--text-2); line-height: 1.45; }
+        .dd-prev b { color: var(--text); }
+        .dd-prev .dt-plus { flex-shrink: 0; }
+        .dd-rec { font-size: .75rem; font-weight: 700; color: var(--warn); background: var(--warn-soft); padding: .25rem .6rem; border-radius: 999px; white-space: nowrap; }
         .dd-cal { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--line); }
         .dd-wstats { grid-template-columns: repeat(5, 1fr); }
         @media (max-width: 900px) { .dd-wstats { grid-template-columns: repeat(2, 1fr); } .dd-wstats > div:last-child { grid-column: span 2; } }
@@ -9248,8 +9252,8 @@ function renderPeriodComparisonTable(periods) {
         async function dailyLoad() {
             dailyState.lastDay = dailyToday();
             try {
-                const from = ymd(addDays(todayLocal(), -70));
-                const res = await dailyFetch('daily', { query: `?from=${from}&to=${dailyToday()}` });
+                // Everything logged (a few numbers a day), so records are all-time
+                const res = await dailyFetch('daily', { query: `?from=2020-01-01&to=${dailyToday()}` });
                 dailyState.logs = res.logs || {};
             } catch (e) { console.warn('daily load failed', e); }
             dailyState.loaded = true;
@@ -9346,8 +9350,30 @@ function renderPeriodComparisonTable(periods) {
         function dailyAddPressups(date, n) {
             n = Math.round(Number(n));
             if (!(n > 0) || n > 1000) return;
+            const before = dailyPressupRecord();
             dailyUpdate(date, d => { (d.pressups = d.pressups || []).push({ n, t: new Date().toTimeString().slice(0, 5) }); });
             if (navigator.vibrate) navigator.vibrate(8);
+            if (before && n > before.n) setTimeout(() => toast(`🏆 New record: ${n} press-ups in one go (was ${before.n})`, { type: 'success', duration: 4000 }), 350);
+        }
+
+        // Most press-ups in one go, ever: { n, date } or null
+        function dailyPressupRecord() {
+            let best = null;
+            Object.keys(dailyState.logs).sort().forEach(dt => (dailyState.logs[dt].pressups || []).forEach(x => {
+                const n = Number(x.n) || 0;
+                if (n > 0 && (!best || n > best.n)) best = { n, date: dt };
+            }));
+            return best;
+        }
+        // The most recent day before `date` that has something for `has`, e.g. press-ups or arms sets
+        function dailyPrevSession(date, has) {
+            const keys = Object.keys(dailyState.logs).filter(k => k < date).sort().reverse();
+            for (const k of keys) if (has(dailyState.logs[k])) return { date: k, data: dailyState.logs[k] };
+            return null;
+        }
+        function dailyPrevLabel(prevDate, date) {
+            return prevDate === ymd(addDays(parseYMD(date), -1)) ? 'Yesterday'
+                : parseYMD(prevDate).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
         }
         // The weight used last time for this exercise, to pre-fill the next set
         function dailyLastKg(key) {
@@ -9424,12 +9450,19 @@ function renderPeriodComparisonTable(periods) {
 
             // Press-ups
             const pu = d.pressups || [];
+            const puBest = pu.length ? Math.max(...pu.map(x => Number(x.n) || 0)) : 0;
+            const rec = dailyPressupRecord();
+            const puPrev = dailyPrevSession(date, x => (x.pressups || []).length);
             const puCard = `<div class="${cc}">
-                <div class="dd-h"><h3>💪 Press-ups</h3><span class="card-sub">${pu.length ? `${pu.length} time${pu.length === 1 ? '' : 's'}` : ''}</span></div>
-                <div class="dd-big">${dailyPressups(d)}</div>
+                <div class="dd-h"><h3>💪 Press-ups</h3>${rec ? `<span class="dd-rec" title="Most in one go">🏆 ${rec.n} in one go · ${e(shortDate(rec.date))}</span>` : ''}</div>
+                <div style="display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap;">
+                    <div class="dd-big">${dailyPressups(d)}</div>
+                    <div class="card-sub">${pu.length ? `in ${pu.length} go${pu.length === 1 ? '' : 'es'} · best set <b style="color:var(--text)">${puBest}</b>${rec && rec.date === date && puBest === rec.n ? ' <span style="color:var(--accent-2);font-weight:700;">· record!</span>' : ''}` : 'None yet'}</div>
+                </div>
                 <div class="dd-btns">${[5, 10, 15, 20, 25].map(n => `<button class="dt-plus" data-pu="${n}">+${n}</button>`).join('')}
                     <input class="dd-in" type="number" inputmode="numeric" min="1" placeholder="Other" id="dd-pu-in"><button class="dt-plus" data-pu-custom>Add</button></div>
                 ${pu.length ? `<div class="dd-tags">${pu.map((x, i) => `<span class="dd-tag">${x.n}${x.t ? ` <span style="color:var(--muted);font-weight:500">${e(x.t)}</span>` : ''}<button data-pu-rm="${i}" aria-label="Remove">✕</button></span>`).join('')}</div>` : ''}
+                ${puPrev ? `<div class="dd-prev"><span><b>${dailyPrevLabel(puPrev.date, date)}:</b> ${dailyPressups(puPrev.data)} total · best ${Math.max(...puPrev.data.pressups.map(x => Number(x.n) || 0))} in one go</span></div>` : ''}
             </div>`;
 
             // Bar work
@@ -9441,6 +9474,14 @@ function renderPeriodComparisonTable(periods) {
                     return `<div class="dd-ex">
                         <div class="dd-ex-h"><span>${it.icon} ${e(it.label)}</span><span class="card-sub">${sets.length ? `${sets.length} set${sets.length === 1 ? '' : 's'} · ${Math.round(vol).toLocaleString('en-GB')} kg moved` : 'Optional'}</span></div>
                         ${sets.length ? `<div class="dd-tags">${sets.map((s, i) => `<span class="dd-tag">${s.reps} × ${s.kg} kg<button data-set-rm="${it.key}:${i}" aria-label="Remove">✕</button></span>`).join('')}</div>` : ''}
+                        ${(() => {
+                            const prev = dailyPrevSession(date, x => (x[it.key] || []).length);
+                            if (!prev) return '';
+                            const ps = prev.data[it.key];
+                            const reps = sum(ps, s => Number(s.reps) || 0), pv = sum(ps, s => (Number(s.reps) || 0) * (Number(s.kg) || 0));
+                            return `<div class="dd-prev"><span><b>${dailyPrevLabel(prev.date, date)}:</b> ${ps.map(s => `${s.reps} × ${s.kg} kg`).join(', ')} · ${reps} reps · ${Math.round(pv).toLocaleString('en-GB')} kg moved</span>
+                                <button class="dt-plus" data-repeat="${it.key}:${prev.date}" title="Add the same sets">Repeat</button></div>`;
+                        })()}
                         <div class="dd-ex-add">
                             <input class="dd-in" type="number" inputmode="numeric" min="1" placeholder="Reps" data-reps="${it.key}">
                             ×
@@ -9525,6 +9566,12 @@ function renderPeriodComparisonTable(periods) {
             }));
             host.querySelectorAll('[data-reps]').forEach(inp => inp.addEventListener('keydown', ev => {
                 if (ev.key === 'Enter') host.querySelector(`[data-set-add="${inp.dataset.reps}"]`).click();
+            }));
+            host.querySelectorAll('[data-repeat]').forEach(b => b.addEventListener('click', () => {
+                const [k, from] = b.dataset.repeat.split(':');
+                const copy = (dailyDay(from)[k] || []).map(s => ({ reps: s.reps, kg: s.kg }));
+                dailyUpdate(date, x => { x[k] = (x[k] || []).concat(copy); });
+                toast(`Added ${copy.length} set${copy.length === 1 ? '' : 's'}`, { duration: 1800 });
             }));
             host.querySelectorAll('[data-set-rm]').forEach(b => b.addEventListener('click', () => {
                 const [k, i] = b.dataset.setRm.split(':');
