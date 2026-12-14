@@ -1384,6 +1384,7 @@
         .dd-note { font-size: .78rem; color: var(--muted); line-height: 1.5; }
         .dd-run { display: flex; justify-content: space-between; gap: .6rem; padding: .5rem 0; border-top: 1px solid var(--line); font-size: .88rem; }
         .dd-run:first-of-type { border-top: none; }
+        .dd-cal { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--line); }
 
         .m-ai-btn { height: 40px; padding: 0 .95rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-size: .82rem; font-weight: 650; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; font-family: inherit; }
         #m-ai .m-card { padding: 1rem; }
@@ -9435,6 +9436,7 @@ function renderPeriodComparisonTable(periods) {
                     <div><div class="k">${(en.eaten || 0) - out <= 0 ? 'Deficit' : 'Surplus'}</div><div class="v" style="color:${(en.eaten || 0) - out <= 0 ? 'var(--pos)' : 'var(--warn)'}">${Math.abs(Math.round((en.eaten || 0) - out)).toLocaleString('en-GB')} <small>kcal</small></div></div>
                     <div><div class="k">Protein</div><div class="v">${Math.round(en.protein || 0)} <small>g</small></div></div>
                 </div>` : `<div class="dd-note">${H && H.configured === false ? 'Connect your Life Tracker to see calories here.' : 'Nothing from SnapCalorie for this day yet.'}</div>`}
+                ${dailyCalorieChartHtml(date)}
             </div>`;
 
             // Run
@@ -9502,11 +9504,109 @@ function renderPeriodComparisonTable(periods) {
             host.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => { dailyState.viewDate = b.dataset.pick; dailyRenderDetail(); }));
             const rf = host.querySelector('[data-health-refresh]');
             if (rf) rf.addEventListener('click', () => { rf.disabled = true; rf.textContent = 'Syncing…'; dailyLoadHealth(true); });
-            const spark = host.querySelector('#dd-weight-spark');
-            if (spark) {
-                const ws = ((H && H.weights) || []).filter(w => w.weight).slice(-60);
-                renderSpark(spark, ws.map(w => w.weight), { h: 70, labels: ws.map(w => shortDate(w.date)), fmt: v => `${v} ${dailyUnit()}` });
-            }
+            const wEl = host.querySelector('#dd-weight-spark');
+            if (wEl) dailyRenderWeightChart(wEl, ((H && H.weights) || []).filter(w => w.weight).slice(-60));
+        }
+
+        // ---- Calories: deficit or surplus for each of the last 7 days, plus the 7-day total ----
+        function dailyCalorieChartHtml(endDate) {
+            const today = dailyToday();
+            const days = [];
+            for (let i = 6; i >= 0; i--) days.push(ymd(addDays(parseYMD(endDate), -i)));
+            const rows = days.map(d => {
+                const en = dailyEnergy(d);
+                if (!en || !(en.eaten > 0)) return { d, net: null };
+                const out = (en.active || 0) + (en.resting || 0);
+                return { d, net: Math.round(en.eaten - out), partial: d === today && en.asOfMin !== null && en.asOfMin < 1440 };
+            });
+            const logged = rows.filter(r => r.net !== null);
+            if (!logged.length) return '';
+            const total = sum(logged, r => r.net);
+            const W = 340, H = 150, top = 18, bottom = H - 20, mid = (top + bottom) / 2, half = (bottom - top) / 2 - 12;
+            const slot = (W - 8) / 8.6, bw = slot * 0.62;
+            const dayMax = Math.max(300, ...logged.map(r => Math.abs(r.net)));
+            const colour = n => n <= 0 ? 'var(--pos)' : 'var(--warn)';
+            const n0 = v => Math.abs(Math.round(v)).toLocaleString('en-GB');
+            const kfmt = v => Math.abs(v) >= 1000 ? (Math.abs(v) / 1000).toFixed(1) + 'k' : String(Math.abs(Math.round(v)));
+            const bar = (cx, n, scale, opts) => {
+                const len = Math.max(2, Math.abs(n) / scale * half);
+                const y = n <= 0 ? mid : mid - len;
+                const ly = n <= 0 ? mid + len + 10 : mid - len - 4;
+                return `<rect x="${(cx - bw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${len.toFixed(1)}" rx="3" style="fill:${colour(n)}" opacity="${opts.partial ? 0.5 : 1}"><title>${opts.title}</title></rect>
+                    <text x="${cx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="9" font-weight="${opts.bold ? 700 : 600}" style="fill:${colour(n)}">${n <= 0 ? '−' : '+'}${kfmt(n)}</text>`;
+            };
+            let svg = '';
+            rows.forEach((r, i) => {
+                const cx = 4 + slot * i + slot / 2;
+                const label = parseYMD(r.d).toLocaleDateString('en-GB', { weekday: 'narrow' });
+                svg += `<text x="${cx.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="9" font-weight="${r.d === endDate ? 700 : 500}" style="fill:${r.d === endDate ? 'var(--text)' : 'var(--muted)'}">${label}</text>`;
+                if (r.net === null) svg += `<text x="${cx.toFixed(1)}" y="${mid + 3}" text-anchor="middle" font-size="9" style="fill:var(--muted)">–</text>`;
+                else svg += bar(cx, r.net, dayMax, { partial: r.partial, title: `${shortDate(r.d)}: ${n0(r.net)} kcal ${r.net <= 0 ? 'deficit' : 'surplus'}${r.partial ? ' so far' : ''}` });
+            });
+            // The 7-day total on its own scale, set apart on the right
+            const tx = 4 + slot * 7.6 + slot / 2;
+            svg += `<rect x="${(4 + slot * 7.6 - 2).toFixed(1)}" y="${top - 14}" width="${(slot + 4).toFixed(1)}" height="${H - top + 12}" rx="8" style="fill:var(--surface-2)"/>`;
+            svg += bar(tx, total, Math.max(Math.abs(total), 1), { bold: true, title: `7 days: ${n0(total)} kcal ${total <= 0 ? 'deficit' : 'surplus'}` });
+            svg += `<text x="${tx.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="8.5" font-weight="700" style="fill:var(--text)">7 days</text>`;
+            svg += `<line x1="2" x2="${(4 + slot * 7.6 - 4).toFixed(1)}" y1="${mid}" y2="${mid}" style="stroke:var(--line-strong)" stroke-width="1"/>`;
+            svg += `<line x1="${(4 + slot * 7.6).toFixed(1)}" x2="${(4 + slot * 8.6).toFixed(1)}" y1="${mid}" y2="${mid}" style="stroke:var(--line-strong)" stroke-width="1"/>`;
+
+            const avg = total / logged.length;
+            const kg = Math.abs(total) / 7700; // roughly 7,700 kcal per kg of body fat
+            return `<div class="dd-cal">
+                <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;overflow:visible" role="img" aria-label="Calorie deficit or surplus for the last 7 days">${svg}</svg>
+                <div class="dd-note" style="margin-top:.35rem;">
+                    <b style="color:${colour(total)}">${n0(total)} kcal ${total <= 0 ? 'deficit' : 'surplus'}</b> over the last 7 days
+                    (${logged.length < 7 ? `${logged.length} days logged, ` : ''}${n0(avg)} a day on average), roughly ${kg.toFixed(1)} kg ${total <= 0 ? 'lost' : 'gained'}.${rows.some(r => r.partial) ? ' Today is so far.' : ''}
+                </div>
+            </div>`;
+        }
+
+        // ---- Weight: target line, coloured by band ----
+        // Above 82.5 kg red, 75 to 82.5 amber, 75 and under green (converted if you weigh in lb or st)
+        const DAILY_WEIGHT_KG = { target: 75, upper: 82.5 };
+        function dailyWeightBands() {
+            const per = { kg: 1, lb: 0.45359237, st: 6.35029318 }[dailyUnit()] || 1;
+            return { target: +(DAILY_WEIGHT_KG.target / per).toFixed(1), upper: +(DAILY_WEIGHT_KG.upper / per).toFixed(1) };
+        }
+        function dailyWeightColour(w) {
+            const b = dailyWeightBands();
+            return w > b.upper ? 'var(--neg)' : w > b.target ? 'var(--warn)' : 'var(--pos)';
+        }
+        function dailyRenderWeightChart(el, ws) {
+            if (ws.length < 2) { el.innerHTML = ''; return; }
+            const b = dailyWeightBands(), unit = dailyUnit();
+            const W = 340, H = 130, padL = 4, padR = 58, padT = 10, padB = 16;
+            const vals = ws.map(w => w.weight);
+            const lo = Math.min(...vals, b.target) - 0.8, hi = Math.max(...vals, b.target) + 0.8;
+            const t0 = parseYMD(ws[0].date).getTime(), t1 = Math.max(t0 + 864e5, parseYMD(ws[ws.length - 1].date).getTime());
+            const X = d => padL + (parseYMD(d).getTime() - t0) / (t1 - t0) * (W - padL - padR);
+            const Y = v => padT + (hi - v) / (hi - lo) * (H - padT - padB);
+            const pts = ws.map(w => [X(w.date), Y(w.weight)]);
+            const gid = uid('wb');
+            const stop = v => Math.min(1, Math.max(0, Y(v) / H)).toFixed(4);
+            const last = ws[ws.length - 1], lp = pts[pts.length - 1];
+            const showUpper = b.upper > lo && b.upper < hi;
+            el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;overflow:visible" role="img" aria-label="Weight trend with a ${b.target} ${unit} target">
+                <defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}">
+                    <stop offset="0" style="stop-color:var(--neg)"/><stop offset="${stop(b.upper)}" style="stop-color:var(--neg)"/>
+                    <stop offset="${stop(b.upper)}" style="stop-color:var(--warn)"/><stop offset="${stop(b.target)}" style="stop-color:var(--warn)"/>
+                    <stop offset="${stop(b.target)}" style="stop-color:var(--pos)"/><stop offset="1" style="stop-color:var(--pos)"/>
+                </linearGradient></defs>
+                ${showUpper ? `<line x1="${padL}" x2="${W - padR}" y1="${Y(b.upper).toFixed(1)}" y2="${Y(b.upper).toFixed(1)}" style="stroke:var(--neg)" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 4"/>
+                    <text x="${W - padR + 6}" y="${(Y(b.upper) + 3).toFixed(1)}" font-size="9" style="fill:var(--neg)" opacity=".8">${b.upper}</text>` : ''}
+                <line x1="${padL}" x2="${W - padR}" y1="${Y(b.target).toFixed(1)}" y2="${Y(b.target).toFixed(1)}" style="stroke:var(--pos)" stroke-width="1.5" stroke-dasharray="5 4"/>
+                <text x="${W - padR + 6}" y="${(Y(b.target) + 3).toFixed(1)}" font-size="9" font-weight="700" style="fill:var(--pos)">Target ${b.target}</text>
+                <path d="${smoothPath(pts)}" fill="none" style="stroke:url(#${gid})" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                ${pts.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.2" style="fill:${dailyWeightColour(ws[i].weight)}"/>`).join('')}
+                <circle cx="${lp[0].toFixed(1)}" cy="${lp[1].toFixed(1)}" r="4.5" style="fill:${dailyWeightColour(last.weight)};stroke:var(--surface)" stroke-width="2"/>
+                <text x="${padL}" y="${H - 2}" font-size="8.5" style="fill:var(--muted)">${e2(shortDate(ws[0].date))}</text>
+                <text x="${W - padR}" y="${H - 2}" text-anchor="end" font-size="8.5" style="fill:var(--muted)">${e2(shortDate(last.date))}</text>
+                <circle class="hover-dot" r="4.5" cx="-10" cy="-10" style="fill:var(--text);stroke:var(--surface)" stroke-width="2" opacity="0"/>
+                <rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>
+            </svg>`;
+            bindSeriesHover(el.querySelector('svg'), pts, i => `${shortDate(ws[i].date)}<br><b>${ws[i].weight} ${unit}</b>`, i => dailyWeightColour(ws[i].weight));
+            function e2(x) { return escapeHtml(x); }
         }
 
         // ---- Summary: streak, the last 7 days, this week vs last, weight ----
@@ -9573,7 +9673,7 @@ function renderPeriodComparisonTable(periods) {
                     <div><div class="k">Avg protein</div><div class="v">${a.prot !== null ? n0(a.prot) + ' <small>g</small>' : '–'} ${a.prot !== null ? cmp(a.prot, b.prot, v => n0(v) + ' g') : ''}</div></div>
                 </div>
                 <div class="dd-note" style="margin-top:.5rem;">This week so far, compared with all of last week.</div>
-                <div class="dd-h" style="margin-top:1rem;"><h3>⚖️ Weight</h3><span class="card-sub">${latest ? `${latest.weight} ${dailyUnit()} on ${e(shortDate(latest.date))}` : ''}</span></div>
+                <div class="dd-h" style="margin-top:1rem;"><h3>⚖️ Weight</h3><span class="card-sub">${latest ? `<b style="color:${dailyWeightColour(latest.weight)}">${latest.weight} ${dailyUnit()}</b> on ${e(shortDate(latest.date))}${latest.weight > dailyWeightBands().target ? ` · ${(latest.weight - dailyWeightBands().target).toFixed(1)} to go` : ' · at target 🎯'}` : ''}</span></div>
                 ${ws.length > 1 ? `<div id="dd-weight-spark"></div>
                     <div class="dd-note">${delta !== null ? `7-day average ${w7.toFixed(1)} ${dailyUnit()}, <b style="color:${delta <= 0 ? 'var(--pos)' : 'var(--warn)'}">${delta > 0 ? '+' : ''}${delta.toFixed(1)}</b> on the week before.` : ''}</div>`
                     : `<div class="dd-note">Weigh-ins from your scales show here.</div>`}
