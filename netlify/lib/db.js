@@ -58,14 +58,16 @@ async function loadFinanceData(client) {
     .map((row) => row.periods)
     .filter((p) => p !== null)
     .flat();
-  const cfg = await client.query('SELECT id, app_config FROM subcategories_data WHERE id IN (1, 2)');
+  const cfg = await client.query('SELECT id, app_config FROM subcategories_data WHERE id IN (1, 2, 3)');
   let subcategories = {};
   let bankAccounts = [];
+  let hustles = [];
   cfg.rows.forEach((row) => {
     if (row.id === 1 && row.app_config) subcategories = row.app_config.subcategories || {};
     if (row.id === 2 && row.app_config) bankAccounts = row.app_config.bankAccounts || [];
+    if (row.id === 3 && row.app_config) hustles = row.app_config.hustles || [];
   });
-  return { periods, subcategories, bankAccounts };
+  return { periods, subcategories, bankAccounts, hustles };
 }
 
 // Tables for the daily to-do list and the cached Life Tracker feed.

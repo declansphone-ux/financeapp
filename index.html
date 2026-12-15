@@ -1393,6 +1393,74 @@
         @media (max-width: 900px) { .dd-wstats { grid-template-columns: repeat(2, 1fr); } .dd-wstats > div:last-child { grid-column: span 2; } }
         .dd-weight .dd-h { align-items: center; }
 
+        /* ============================================
+           SIDE HUSTLES
+           ============================================ */
+        .hu-badge { display: inline-flex; align-items: center; gap: .25rem; margin-left: .35rem; padding: .05rem .45rem; border-radius: 999px; font-size: .68rem; font-weight: 650; vertical-align: middle;
+            color: var(--hc); background: color-mix(in srgb, var(--hc) 14%, transparent); white-space: nowrap; }
+        .hu-bar { display: flex; justify-content: space-between; align-items: center; gap: .7rem; flex-wrap: wrap; margin-bottom: 1rem; }
+        .hu-filter { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+        .hu-filter::-webkit-scrollbar { display: none; }
+        .hu-pill { flex-shrink: 0; display: inline-flex; align-items: center; gap: .4rem; padding: .42rem .8rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text-2); font-size: .8rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+        .hu-pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--hc); }
+        .hu-pill.active { background: var(--text); color: var(--bg); border-color: transparent; }
+        .hu-pill.add { border-style: dashed; }
+        .hu-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin-bottom: 1rem; }
+        .hu-kpis > div { padding: 1rem 1.1rem !important; margin: 0 !important; }
+        .hu-kpis .k { font-size: .72rem; font-weight: 650; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+        .hu-kpis .v { font-family: var(--font-display); font-size: 1.6rem; font-weight: 750; letter-spacing: -.02em; margin-top: .2rem; }
+        .hu-kpis .s { font-size: .78rem; color: var(--muted); margin-top: .15rem; }
+        @media (max-width: 900px) { .hu-kpis { grid-template-columns: 1fr 1fr; gap: .6rem; } .hu-kpis .v { font-size: 1.3rem; } }
+        .hu-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .9rem; margin-bottom: 1rem; }
+        .hu-card { cursor: pointer; border-top: 3px solid var(--hc) !important; margin: 0 !important; transition: transform .15s; }
+        .hu-card:hover { transform: translateY(-2px); }
+        .hu-card-h { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+        .hu-name { font-weight: 700; font-size: .98rem; display: inline-flex; align-items: center; gap: .45rem; }
+        .hu-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--hc); margin-right: .45rem; }
+        .hu-name .hu-dot { margin-right: 0; }
+        .hu-net { font-family: var(--font-display); font-size: 1.8rem; font-weight: 750; letter-spacing: -.02em; margin: .35rem 0 .1rem; }
+        .hu-io { display: flex; gap: .8rem; flex-wrap: wrap; font-size: .8rem; color: var(--muted); }
+        .hu-io b { color: var(--text-2); }
+        .hu-spark-sm { height: 46px; margin: .6rem 0 .3rem; }
+        .hu-spark { height: 90px; margin: .8rem 0 .3rem; }
+        .hu-be { font-size: .84rem; color: var(--text-2); margin-top: .3rem; }
+        .hu-be.sm { font-size: .78rem; }
+        .hu-detail { border-top: 3px solid var(--hc) !important; margin-bottom: 1rem; }
+        .hu-detail h3 { display: flex; align-items: center; }
+        .hu-target { margin-top: .75rem; }
+        .hu-target-h { display: flex; justify-content: space-between; gap: .5rem; font-size: .8rem; color: var(--text-2); margin-bottom: .35rem; flex-wrap: wrap; }
+        .hu-track { position: relative; height: 8px; border-radius: 999px; background: var(--surface-3); }
+        .hu-track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--hc, var(--accent)); }
+        .hu-track b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text); opacity: .55; border-radius: 2px; }
+        .hu-tx { display: grid; grid-template-columns: 4.2rem 1fr auto; gap: .7rem; align-items: center; padding: .6rem 0; border-top: 1px solid var(--line); cursor: pointer; }
+        .hu-tx:first-of-type { border-top: none; }
+        .hu-tx .d { font-size: .78rem; color: var(--muted); }
+        .hu-tx .t { min-width: 0; }
+        .hu-tx .t b { font-size: .9rem; font-weight: 600; }
+        .hu-tx .t span:last-child { display: block; font-size: .75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hu-tx .a { font-weight: 700; font-size: .9rem; white-space: nowrap; }
+        #hustle-host-desktop > .card, #hustle-host-desktop > .hu-detail { margin-bottom: 1rem; }
+        #hustle-host-mobile > .m-card { margin-bottom: .85rem; }
+        .hu-empty { text-align: center; padding: 2.2rem 1.4rem !important; }
+        .hu-empty .big { font-size: 2.4rem; }
+        .hu-empty h3 { font-family: var(--font-display); font-size: 1.3rem; margin: .4rem 0; }
+        .hu-empty p { color: var(--text-2); max-width: 520px; margin: 0 auto 1.1rem; line-height: 1.55; font-size: .92rem; }
+        .hu-new-row { display: flex; gap: .5rem; max-width: 460px; margin: 0 auto; flex-wrap: wrap; }
+        .hu-new-row .field { flex: 1; min-width: 180px; }
+        .hu-editor { margin-bottom: 1rem; }
+        .hu-form { display: grid; grid-template-columns: 2fr 1fr 1.5fr; gap: .6rem; }
+        .hu-form label { display: flex; flex-direction: column; gap: .3rem; font-size: .78rem; color: var(--muted); font-weight: 600; }
+        @media (max-width: 640px) { .hu-form { grid-template-columns: 1fr 1fr; } .hu-form label:first-child { grid-column: span 2; } }
+        .hu-swatches { display: flex; gap: .45rem; margin: .8rem 0 .2rem; flex-wrap: wrap; }
+        .hu-sw { width: 28px; height: 28px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; }
+        .hu-sw.on { border-color: var(--text); }
+        .hu-link { background: none; border: none; color: var(--text-2); text-decoration: underline; cursor: pointer; font-size: inherit; padding: 0; font-family: inherit; }
+        .hu-home { display: flex; justify-content: space-between; align-items: center; gap: .8rem; cursor: pointer; }
+        .hu-home b { display: block; font-size: .95rem; }
+        .hu-home span { font-size: .8rem; color: var(--muted); }
+        .hu-home .hu-go { color: var(--accent-2); font-weight: 700; font-size: .82rem; white-space: nowrap; }
+        select.hu-prop { grid-column: 1 / -1; }
+
         .m-ai-btn { height: 40px; padding: 0 .95rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-size: .82rem; font-weight: 650; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; font-family: inherit; }
         #m-ai .m-card { padding: 1rem; }
     </style>
@@ -1407,8 +1475,7 @@
             <nav class="nav-tabs">
                 <button class="nav-tab active" id="tab-home">Home</button>
                 <button class="nav-tab" id="tab-daily">Today</button>
-                <button class="nav-tab" id="tab-recaps">Recaps</button>
-                <button class="nav-tab" id="tab-milestones">Milestones</button>
+                <button class="nav-tab" id="tab-hustles">Hustles</button>
                 <button class="nav-tab" id="tab-summary">Summary</button>
                 <button class="nav-tab" id="tab-ai">✦ AI</button>
             </nav>
@@ -1467,10 +1534,11 @@
             <div class="page-head">
                 <div>
                     <div class="eyebrow">Your money, story style</div>
-                    <h2>Recaps</h2>
+                    <h2>Summary</h2>
                 </div>
-                <span class="card-sub">Tap any card to play. Use ← → or click the sides to skip, space to pause.</span>
+                <div class="seg sum-tabs"><button data-sumtab="summary">Overview</button><button data-sumtab="recaps">Recaps</button><button data-sumtab="milestones">Milestones</button></div>
             </div>
+            <p class="card-sub" style="margin:-.9rem 0 1.1rem;">Tap any card to play. Use ← → or click the sides to skip, space to pause.</p>
             <div class="recap-grid" id="recaps-grid"></div>
         </section>
 
@@ -1479,10 +1547,11 @@
             <div class="page-head">
                 <div>
                     <div class="eyebrow">How far you've come</div>
-                    <h2>Milestones</h2>
+                    <h2>Summary</h2>
                 </div>
-                <span class="card-sub">Badges unlock automatically from your data. Records and watch-outs update as you go.</span>
+                <div class="seg sum-tabs"><button data-sumtab="summary">Overview</button><button data-sumtab="recaps">Recaps</button><button data-sumtab="milestones">Milestones</button></div>
             </div>
+            <p class="card-sub" style="margin:-.9rem 0 1.1rem;">Badges unlock automatically from your data. Records and watch-outs update as you go.</p>
             <div id="milestones-content"></div>
         </section>
 
@@ -1595,6 +1664,7 @@
                     <div class="eyebrow">Every period, side by side</div>
                     <h2>Summary</h2>
                 </div>
+                <div class="seg sum-tabs"><button data-sumtab="summary">Overview</button><button data-sumtab="recaps">Recaps</button><button data-sumtab="milestones">Milestones</button></div>
             </div>
             <div id="full-summary-content"></div>
         </section>
@@ -1608,6 +1678,17 @@
                 </div>
             </div>
             <div id="daily-host-desktop"></div>
+        </section>
+
+        <!-- ================= SIDE HUSTLES ================= -->
+        <section id="hustles" class="content-section">
+            <div class="page-head">
+                <div>
+                    <div class="eyebrow">What your side projects really make</div>
+                    <h2>Side hustles</h2>
+                </div>
+            </div>
+            <div id="hustle-host-desktop"></div>
         </section>
 
         <!-- ================= AI ================= -->
@@ -1792,6 +1873,17 @@
                     <div id="daily-host-mobile"></div>
                 </section>
 
+                <!-- Side hustles -->
+                <section class="m-screen" id="m-hustles">
+                    <div class="m-topbar">
+                        <div style="display:flex;align-items:center;gap:.7rem;">
+                            <button class="m-icon-btn" onclick="mobileShowTab('m-home')" aria-label="Back">←</button>
+                            <div><div class="m-eyebrow">What your side projects make</div><div class="m-title">Side hustles</div></div>
+                        </div>
+                    </div>
+                    <div id="hustle-host-mobile"></div>
+                </section>
+
                 <!-- AI -->
                 <section class="m-screen" id="m-ai">
                     <div class="m-topbar">
@@ -1868,6 +1960,12 @@
                             <label>Paid with</label>
                             <input type="hidden" id="m-payment">
                             <div class="m-chip-wrap" id="m-pay-chips"></div>
+                        </div>
+
+                        <div class="mobile-form-group">
+                            <label>Side hustle</label>
+                            <input type="hidden" id="m-hustle">
+                            <div class="m-chip-wrap" id="m-hustle-chips"></div>
                         </div>
 
                         <div class="mobile-form-group">
@@ -2062,6 +2160,11 @@
                     </div>
                 </div>
 
+                <div class="form-group">
+                    <label>Side hustle</label>
+                    <select id="expense-hustle"></select>
+                </div>
+
                 <div class="form-group" id="shared-controls">
                     <label>Shared with (who owes you the rest)</label>
                     <table class="shared-table" id="expense-shared-table">
@@ -2225,6 +2328,10 @@
         // ============================================
         // BANK ACCOUNTS MAPPING (loaded from database)
         // ============================================
+        // Side hustles: { id, name, emoji, colour, target (monthly profit goal, £), status, created }.
+        // A transaction belongs to one when it carries expense.hustle = id.
+        let hustles = [];
+
         let bankAccounts = [
             { name: 'Starling Current', type: 'debit', key: 'starlingCurrent' },
             { name: 'Starling Saver', type: 'debit', key: 'starlingSaver' },
@@ -2350,6 +2457,7 @@
             if (fullDataObject.subcategories && Object.keys(fullDataObject.subcategories).length > 0) {
                 subcategories = fullDataObject.subcategories;
             }
+            hustles = Array.isArray(fullDataObject.hustles) ? fullDataObject.hustles : [];
             if (fullDataObject.bankAccounts && fullDataObject.bankAccounts.length > 0) {
                 bankAccounts = fullDataObject.bankAccounts;
             }
@@ -4154,11 +4262,17 @@
             document.getElementById('tab-settings').classList.remove('active');
             document.getElementById(sectionId).classList.add('active');
             if (sectionId === 'home') { document.getElementById('tab-home').classList.add('active'); loadPeriods(); }
-            if (sectionId === 'recaps') { document.getElementById('tab-recaps').classList.add('active'); renderRecapsPage(); }
-            if (sectionId === 'milestones') { document.getElementById('tab-milestones').classList.add('active'); renderMilestonesPage(); }
-            if (sectionId === 'summary') { document.getElementById('tab-summary').classList.add('active'); loadFullSummary(); }
+            // Recaps and Milestones live under Summary
+            if (sectionId === 'summary' || sectionId === 'recaps' || sectionId === 'milestones') {
+                document.getElementById('tab-summary').classList.add('active');
+                document.querySelectorAll('.sum-tabs [data-sumtab]').forEach(b => b.classList.toggle('active', b.dataset.sumtab === sectionId));
+            }
+            if (sectionId === 'recaps') renderRecapsPage();
+            if (sectionId === 'milestones') renderMilestonesPage();
+            if (sectionId === 'summary') loadFullSummary();
             if (sectionId === 'ai') { document.getElementById('tab-ai').classList.add('active'); aiRender(); }
             if (sectionId === 'daily') { document.getElementById('tab-daily').classList.add('active'); dailyRenderDetail(); }
+            if (sectionId === 'hustles') { document.getElementById('tab-hustles').classList.add('active'); hustleRender(); }
             if (sectionId === 'settings') {
                 document.getElementById('tab-settings').classList.add('active');
                 renderSubcategoryManagement();
@@ -4211,6 +4325,7 @@
             renderHomeHeatmap();
             renderHomeCategories(active);
             aiRenderUpcoming();
+            hustleRefreshIfVisible();
             renderHomeAccounts();
             renderPastPeriods(container);
         }
@@ -4846,6 +4961,7 @@
                             <div style="display:flex;align-items:center;gap:.7rem;">
                                 <span class="cat-emoji">${txnEmoji(expense)}</span>
                                 <div><strong>${escapeHtml(expense.description)}</strong>
+                                ${hustleBadgeHtml(expense)}
                                 ${expense.notes ? `<br><small style="color:var(--muted);">${escapeHtml(expense.notes)}</small>` : ''}</div>
                             </div>
                         </td>
@@ -4916,6 +5032,7 @@
             document.getElementById('expense-date').value = formatDateForInput(new Date());
             document.getElementById('income-controls').style.display = 'none';
             populatePaymentMethods(); // Populate dynamic bank accounts
+            hustleFillSelect(document.getElementById('expense-hustle'), '');
             populatePeopleAndSharedForPeriod();
             populateDescriptionList();
             openModal('expense-modal');
@@ -4936,6 +5053,7 @@
             document.getElementById('expense-subcategory').value = expense.subcategory;
             populatePaymentMethods(); // Populate dynamic bank accounts
             document.getElementById('expense-payment').value = expense.paymentMethod;
+            hustleFillSelect(document.getElementById('expense-hustle'), expense.hustle || '');
             document.getElementById('expense-notes').value = expense.notes || '';
             populatePeopleAndSharedForPeriod(expense);
             if (expense.category === 'Income') {
@@ -4967,6 +5085,8 @@
                 notes: document.getElementById('expense-notes').value,
                 sharedAllocations: []
             };
+            const hustleId = document.getElementById('expense-hustle').value;
+            if (hustleId && hustleById(hustleId)) expense.hustle = hustleId;
 
             // Handle shared expenses (people who owe you money)
             period.owedPeople = period.owedPeople || [];
@@ -6634,7 +6754,8 @@ function renderPeriodComparisonTable(periods) {
             const exportData = {
                 periods: periods,
                 subcategories: subcategories,
-                bankAccounts: bankAccounts
+                bankAccounts: bankAccounts,
+                hustles: hustles
             };
             const str = JSON.stringify(exportData, null, 2);
             const blob = new Blob([str], { type:'application/json' });
@@ -6744,7 +6865,8 @@ function renderPeriodComparisonTable(periods) {
             const fullDataObject = {
                 periods: periods, // Global 'periods' array
                 subcategories: subcategories, // Global 'subcategories' object
-                bankAccounts: bankAccounts // Global 'bankAccounts' array
+                bankAccounts: bankAccounts, // Global 'bankAccounts' array
+                hustles: hustles
             };
 
             try {
@@ -6896,6 +7018,7 @@ function renderPeriodComparisonTable(periods) {
             if (active && active.id === 'm-trends') mobileRenderTrends();
             if (active && active.id === 'm-activity') mobileRenderActivity();
             if (active && active.id === 'm-recaps') mobileRenderRecaps();
+            if (active && active.id === 'm-hustles') hustleRender();
         }
 
         let mobileRecapView = 'stories';
@@ -6923,6 +7046,7 @@ function renderPeriodComparisonTable(periods) {
             if (id === 'm-recaps') mobileRenderRecaps();
             if (id === 'm-ai') aiRender();
             if (id === 'm-daily') dailyRenderDetail();
+            if (id === 'm-hustles') hustleRender();
         }
 
         // ============================================
@@ -7009,6 +7133,7 @@ function renderPeriodComparisonTable(periods) {
                     }).join('')}
                 </div>
 
+                ${hustleHomeCardHtml()}
                 <div class="m-card" id="m-upcoming" style="display:none"></div>
                 <div class="m-section-title">Recent <button class="m-link" onclick="mobileShowTab('m-activity')">See all</button></div>
                 <div class="m-card" style="padding:.2rem 1.1rem;"><div class="m-list" id="mobile-recent-list"></div></div>
@@ -7043,7 +7168,7 @@ function renderPeriodComparisonTable(periods) {
             const split = e.sharedAllocations && e.sharedAllocations.length;
             return `<div class="m-row" onclick="mobileOpenTxn('${pid}','${e.id}')">
                 <div class="ic" style="background:color-mix(in srgb, var(${catMeta(e.category).color}) 16%, var(--surface-2))">${txnEmoji(e)}</div>
-                <div style="min-width:0;"><div class="t">${escapeHtml(desc)}</div><div class="s">${escapeHtml(e.subcategory || e.category)} · ${escapeHtml(e.paymentMethod || '')} · ${shortDate(e.date)}</div></div>
+                <div style="min-width:0;"><div class="t">${escapeHtml(desc)}${hustleBadgeHtml(e)}</div><div class="s">${escapeHtml(e.subcategory || e.category)} · ${escapeHtml(e.paymentMethod || '')} · ${shortDate(e.date)}</div></div>
                 <div class="a ${isIncome ? 'income' : ''}">${isIncome ? '+' : '-'}£${Math.abs(displayAmt).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${split ? '<small>split</small>' : ''}</div>
             </div>`;
         }
@@ -7187,6 +7312,7 @@ function renderPeriodComparisonTable(periods) {
                 <div class="m-kv"><span>Date</span><span>${DOW_SHORT[parseYMD(e.date).getDay()]} ${formatDate(e.date)}</span></div>
                 <div class="m-kv"><span>Category</span><span>${escapeHtml(e.category)} · ${escapeHtml(e.subcategory || '')}</span></div>
                 <div class="m-kv"><span>Paid with</span><span>${escapeHtml(e.paymentMethod || '-')}</span></div>
+                <div class="m-kv"><span>Side hustle</span><span><select class="m-select" onchange="hustleRetag('${pid}','${eid}', this)">${hustleOptionsHtml(e.hustle || '')}</select></span></div>
                 ${split.length ? `<div class="m-kv"><span>Total paid</span><span>${money(e.amount, { keepPence: true })}</span></div>
                     <div class="m-kv"><span>Split with</span><span>${split.map(a => `${escapeHtml(a.name)} ${money(a.amount, { keepPence: true })}`).join(', ')}</span></div>` : ''}
                 ${e.notes ? `<div class="m-kv"><span>Notes</span><span>${escapeHtml(e.notes)}</span></div>` : ''}
@@ -7230,6 +7356,7 @@ function renderPeriodComparisonTable(periods) {
             if (!document.getElementById('m-date').value) document.getElementById('m-date').value = formatDateForInput(new Date());
             mobileRenderSplitPeople();
             mobileRenderDescSuggestions();
+            mobileRenderHustleChips(document.getElementById('m-hustle').value);
             mobileOpenSheet('m-add-sheet');
             setTimeout(() => { const a = document.getElementById('m-amount'); if (!a.value) a.focus(); }, 380);
         }
@@ -7324,6 +7451,7 @@ function renderPeriodComparisonTable(periods) {
             }
             const methods = [...bankAccounts.map(a => a.name), 'Cash'];
             if (e.paymentMethod && methods.includes(e.paymentMethod)) mobileRenderPayChips(e.paymentMethod);
+            mobileRenderHustleChips(e.hustle && hustleById(e.hustle) ? e.hustle : '');
             const amt = document.getElementById('m-amount');
             if (fillAmount && !amt.value) { amt.value = (e.amount || 0).toFixed(2); mobileRecalcSplit(); }
             mobileRenderDescSuggestions();
@@ -7347,6 +7475,7 @@ function renderPeriodComparisonTable(periods) {
             mobileSelectCategory('');
             document.getElementById('m-subcat-group').style.display = 'none';
             if (!keepPayment) mobileRenderPayChips('');
+            mobileRenderHustleChips('');
             document.getElementById('m-date').value = formatDateForInput(new Date());
             mobileSplitPeople.forEach(p => { p.checked = false; p.customAmount = ''; });
             if (mobileSplitOpen) mobileToggleSplit();
@@ -7572,6 +7701,8 @@ function renderPeriodComparisonTable(periods) {
                 sharedAllocations,
                 myShare: Math.max(0, myShare)
             };
+            const hustleId = document.getElementById('m-hustle').value;
+            if (hustleId && hustleById(hustleId)) expense.hustle = hustleId;
 
             // Adjust account balance (always full amount: I paid)
             const sb = currentP.startingBalances || {};
@@ -7964,11 +8095,11 @@ function renderPeriodComparisonTable(periods) {
             document.getElementById('btn-theme-toggle').addEventListener('click', toggleTheme);
 
             document.getElementById('tab-home').addEventListener('click', () => showSection('home'));
-            document.getElementById('tab-recaps').addEventListener('click', () => showSection('recaps'));
-            document.getElementById('tab-milestones').addEventListener('click', () => showSection('milestones'));
             document.getElementById('tab-summary').addEventListener('click', () => showSection('summary'));
+            document.querySelectorAll('.sum-tabs [data-sumtab]').forEach(b => b.addEventListener('click', () => showSection(b.dataset.sumtab)));
             document.getElementById('tab-ai').addEventListener('click', () => showSection('ai'));
             document.getElementById('tab-daily').addEventListener('click', () => showSection('daily'));
+            document.getElementById('tab-hustles').addEventListener('click', () => { hustleState.selected = null; showSection('hustles'); });
             document.getElementById('tab-settings').addEventListener('click', () => showSection('settings'));
 
             document.getElementById('btn-new-period').addEventListener('click', openNewPeriodModal);
@@ -8032,6 +8163,8 @@ function renderPeriodComparisonTable(periods) {
                 }
                 const pay = document.getElementById('expense-payment');
                 if (!pay.value && match.paymentMethod) pay.value = match.paymentMethod;
+                const hs = document.getElementById('expense-hustle');
+                if (!hs.value && match.hustle && hustleById(match.hustle)) hs.value = match.hustle;
                 const amt = document.getElementById('expense-amount');
                 if (!amt.value) amt.value = match.amount;
             });
@@ -8567,6 +8700,14 @@ function renderPeriodComparisonTable(periods) {
             const loose = bankAccounts.filter(a => a.name.toLowerCase().includes(n) || n.includes(a.name.toLowerCase()));
             return loose.length === 1 ? loose[0].name : '';
         }
+        // Same payee as a transaction tagged to a hustle before: suggest that hustle
+        function aiGuessHustle(desc) {
+            const k = normDesc(desc);
+            if (!k) return '';
+            const prev = allExpensesFlat().filter(e => e.hustle && normDesc(e.description) === k && hustleById(e.hustle))
+                .sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+            return prev ? prev.hustle : '';
+        }
         function aiRegisterProposal(b) {
             const rows = ((b.input && b.input.transactions) || []).map(t => ({
                 date: String(t.date || '').slice(0, 10),
@@ -8577,7 +8718,8 @@ function renderPeriodComparisonTable(periods) {
                 account: aiMatchAccount(t.account),
                 duplicate: !!t.possible_duplicate,
                 note: String(t.note || ''),
-                include: !t.possible_duplicate
+                include: !t.possible_duplicate,
+                hustle: aiGuessHustle(t.description)
             }));
             aiState.proposals[b.id] = { rows, state: 'open', added: [], skipped: [] };
         }
@@ -8610,6 +8752,7 @@ function renderPeriodComparisonTable(periods) {
                             <select data-i="${i}" data-f="subcategory">${opt(subcategories[r.category] || [], r.subcategory)}</select>
                             <select data-i="${i}" data-f="account">${opt(bankAccounts.map(a => a.name), r.account)}</select>
                         </div>
+                        ${activeHustles().length ? `<select class="hu-prop" data-i="${i}" data-f="hustle"><option value="">Not a side hustle</option>${activeHustles().map(h => `<option value="${escapeHtml(h.id)}" ${h.id === r.hustle ? 'selected' : ''}>${escapeHtml(hustleLabel(h))}</option>`).join('')}</select>` : ''}
                         ${r.duplicate || r.note ? `<div class="ai-prop-note">${r.duplicate ? '⚠ Possible duplicate. ' : ''}${escapeHtml(r.note)}</div>` : ''}
                     </div>
                 </div>`).join('')}
@@ -8655,7 +8798,8 @@ function renderPeriodComparisonTable(periods) {
                 date: r.date, amount, description: r.description.trim(),
                 category: r.category, subcategory: r.subcategory,
                 paymentMethod: r.account, notes: 'Added with Claude',
-                sharedAllocations: [], myShare: amount
+                sharedAllocations: [], myShare: amount,
+                ...(r.hustle && hustleById(r.hustle) ? { hustle: r.hustle } : {})
             });
             aiBalanceEffect(period, r.account, r.category, amount, 1);
         }
@@ -9791,6 +9935,368 @@ function renderPeriodComparisonTable(periods) {
                 </div>
             </div>`;
         }
+
+        // ============================================
+        // SIDE HUSTLES
+        // Tag any transaction to a hustle: income tagged to it is the hustle's
+        // income, anything else is its cost. The Hustles page adds it all up.
+        // ============================================
+        const HUSTLE_COLOURS = ['#10B981', '#6366F1', '#F59E0B', '#EC4899', '#0EA5E9', '#8B5CF6', '#EF4444', '#14B8A6'];
+        const hustleState = { range: 'month', selected: null, editing: null };
+
+        function hustleById(id) { return hustles.find(h => h.id === id) || null; }
+        function activeHustles() { return hustles.filter(h => h.status !== 'archived'); }
+        function hustleLabel(h) { return `${h.emoji ? h.emoji + ' ' : ''}${h.name}`; }
+        function hustleBadgeHtml(e) {
+            const h = e && e.hustle ? hustleById(e.hustle) : null;
+            return h ? ` <span class="hu-badge" style="--hc:${h.colour}">${escapeHtml(hustleLabel(h))}</span>` : '';
+        }
+        function hustleOptionsHtml(selected) {
+            const list = activeHustles().slice();
+            const cur = selected ? hustleById(selected) : null;
+            if (cur && cur.status === 'archived') list.push(cur);
+            return `<option value="">Not a side hustle</option>`
+                + list.map(h => `<option value="${escapeHtml(h.id)}" ${h.id === selected ? 'selected' : ''}>${escapeHtml(hustleLabel(h))}</option>`).join('')
+                + `<option value="__new">＋ New side hustle…</option>`;
+        }
+        // A select that can also make a new hustle on the spot
+        function hustleFillSelect(sel, selected) {
+            if (!sel) return;
+            sel.innerHTML = hustleOptionsHtml(selected);
+            sel.dataset.prev = selected || '';
+            if (!sel.dataset.wired) {
+                sel.dataset.wired = '1';
+                sel.addEventListener('change', () => {
+                    if (sel.value !== '__new') { sel.dataset.prev = sel.value; return; }
+                    const h = hustleCreatePrompt();
+                    hustleFillSelect(sel, h ? h.id : sel.dataset.prev);
+                });
+            }
+        }
+        function hustleCreate(name, extra) {
+            name = String(name || '').trim().slice(0, 40);
+            if (!name) return null;
+            const existing = hustles.find(h => h.name.toLowerCase() === name.toLowerCase());
+            if (existing) { if (existing.status === 'archived') existing.status = 'active'; return existing; }
+            const h = Object.assign({ id: 'hustle_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, emoji: '',
+                colour: HUSTLE_COLOURS[hustles.length % HUSTLE_COLOURS.length], target: 0, status: 'active', created: ymd(todayLocal()) }, extra || {});
+            hustles.push(h);
+            hustleSaveList();
+            return h;
+        }
+        function hustleCreatePrompt() {
+            const name = prompt('Name of the side hustle (e.g. YouTube, Print on demand, Freelance design)');
+            return name ? hustleCreate(name) : null;
+        }
+        function hustleSaveList() {
+            markDirty();
+            saveAllDataToDatabase().catch(() => {});
+        }
+
+        // Change the tag on an existing transaction (no effect on balances)
+        function hustleRetag(pid, eid, sel) {
+            const p = getPeriod(pid), e = p && (p.expenses || []).find(x => x.id === eid);
+            if (!e) return;
+            let v = sel.value;
+            if (v === '__new') { const h = hustleCreatePrompt(); v = h ? h.id : (e.hustle || ''); sel.innerHTML = hustleOptionsHtml(v); }
+            if (v) e.hustle = v; else delete e.hustle;
+            markDirty();
+            saveAllDataToDatabase().catch(() => {});
+            if (dailyIsMobile()) mobileRenderAll(); else loadPeriods();
+            toast(v ? `Tagged to ${hustleLabel(hustleById(v))}` : 'Removed from side hustles', { duration: 1800 });
+        }
+
+        // Phone add sheet: chips like "Paid with"
+        function mobileRenderHustleChips(selected) {
+            const wrap = document.getElementById('m-hustle-chips');
+            if (!wrap) return;
+            const cur = selected && hustleById(selected) ? selected : '';
+            document.getElementById('m-hustle').value = cur;
+            wrap.innerHTML = `<button type="button" class="m-chip ${cur ? '' : 'active'}" data-hu="">None</button>`
+                + activeHustles().map(h => `<button type="button" class="m-chip ${h.id === cur ? 'active' : ''}" data-hu="${escapeHtml(h.id)}" style="--cc:${h.colour}">${escapeHtml(hustleLabel(h))}</button>`).join('')
+                + `<button type="button" class="m-chip" data-hu-new>＋ New</button>`;
+            wrap.querySelectorAll('[data-hu]').forEach(b => b.addEventListener('click', () => mobileRenderHustleChips(b.dataset.hu)));
+            wrap.querySelector('[data-hu-new]').addEventListener('click', () => { const h = hustleCreatePrompt(); if (h) mobileRenderHustleChips(h.id); });
+        }
+
+        // ---- Numbers ----
+        function hustleEntries(id) {
+            return allExpensesFlat().filter(e => e.hustle && (id ? e.hustle === id : hustleById(e.hustle)));
+        }
+        function hustleRangeStart(range) {
+            const t = todayLocal();
+            if (range === 'month') return new Date(t.getFullYear(), t.getMonth(), 1);
+            if (range === '3m') return new Date(t.getFullYear(), t.getMonth() - 2, 1);
+            if (range === 'year') return new Date(t.getFullYear(), 0, 1);
+            return null;
+        }
+        function hustleTotals(list) {
+            const income = sum(list.filter(e => e.category === 'Income'), e => e._amt);
+            const costs = sum(list.filter(e => e.category !== 'Income'), e => e._amt);
+            return { income, costs, net: income - costs, margin: income > 0 ? (income - costs) / income * 100 : null, count: list.length };
+        }
+        function hustleInRange(list, range) {
+            const from = hustleRangeStart(range);
+            return from ? list.filter(e => parseYMD(e.date) >= from && parseYMD(e.date) <= todayLocal()) : list;
+        }
+        // Running net profit over time, and the day it first went (and stayed) above zero
+        function hustleCumulative(list) {
+            const byDay = {};
+            list.forEach(e => { byDay[e.date] = (byDay[e.date] || 0) + (e.category === 'Income' ? e._amt : -e._amt); });
+            let run = 0, paidBack = null, wasNeg = false;
+            const pts = Object.keys(byDay).sort().map(d => {
+                run += byDay[d];
+                if (run < 0) { wasNeg = true; paidBack = null; } else if (wasNeg && !paidBack) paidBack = d;
+                return { d, v: run };
+            });
+            return { pts, total: run, paidBack, everNeg: wasNeg };
+        }
+        // This month: how far through it, and where the net lands at this pace
+        function hustleMonthPace(list, target) {
+            const t = todayLocal(), first = new Date(t.getFullYear(), t.getMonth(), 1);
+            const days = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(), day = t.getDate();
+            const net = hustleTotals(list.filter(e => parseYMD(e.date) >= first)).net;
+            return { net, projected: net / day * days, frac: day / days, expected: target ? target * day / days : null };
+        }
+
+        // ---- Page ----
+        function hustleHost() { return document.getElementById(dailyIsMobile() ? 'hustle-host-mobile' : 'hustle-host-desktop'); }
+        function hustleOpen(id) {
+            if (id !== undefined) hustleState.selected = id;
+            if (dailyIsMobile()) mobileShowTab('m-hustles'); else showSection('hustles');
+        }
+        function hustleRefreshIfVisible() {
+            const visible = dailyIsMobile() ? document.getElementById('m-hustles').classList.contains('active') : document.getElementById('hustles').classList.contains('active');
+            if (visible) hustleRender();
+        }
+
+        function hustleRender() {
+            const host = hustleHost();
+            if (!host) return;
+            const cc = dailyIsMobile() ? 'm-card' : 'card', e = escapeHtml;
+            if (hustleState.selected && !hustleById(hustleState.selected)) hustleState.selected = null;
+
+            if (!hustles.length && !hustleState.editing) {
+                host.innerHTML = `<div class="${cc} hu-empty">
+                    <div class="big">🚀</div>
+                    <h3>Track your side hustles</h3>
+                    <p>Make a hustle, then tag spending and income to it when you add a transaction. This page shows what each one costs, what it brings in, whether it's paid for itself yet, and how this month is pacing.</p>
+                    <div class="hu-new-row"><input class="field" id="hu-first" placeholder="e.g. YouTube, Print on demand" maxlength="40"><button class="btn btn-primary" id="hu-first-btn">Create hustle</button></div>
+                </div>`;
+                const go = () => { const h = hustleCreate(host.querySelector('#hu-first').value); if (h) { hustleState.selected = null; hustleRender(); } };
+                host.querySelector('#hu-first-btn').addEventListener('click', go);
+                host.querySelector('#hu-first').addEventListener('keydown', ev => { if (ev.key === 'Enter') go(); });
+                return;
+            }
+
+            const sel = hustleState.selected ? hustleById(hustleState.selected) : null;
+            const range = hustleState.range;
+            const rangeName = { month: 'this month', '3m': 'the last 3 months', year: 'this year', all: 'all time' }[range];
+            const scope = hustleEntries(sel ? sel.id : null);
+            const inRange = hustleInRange(scope, range);
+            const T = hustleTotals(inRange);
+            const showList = hustles.filter(h => h.status !== 'archived' || h.id === hustleState.selected);
+            const archived = hustles.filter(h => h.status === 'archived');
+            const m = v => money(v, { keepPence: Math.abs(v) < 100 });
+            const netCol = v => v >= 0 ? 'var(--pos)' : 'var(--neg)';
+
+            // Pace (this month) for the selection
+            const pace = hustleMonthPace(scope, sel ? Number(sel.target) || 0 : sum(activeHustles(), h => Number(h.target) || 0));
+
+            let html = `
+                <div class="hu-bar">
+                    <div class="hu-filter">
+                        <button class="hu-pill ${!sel ? 'active' : ''}" data-hsel="">All hustles</button>
+                        ${showList.map(h => `<button class="hu-pill ${sel && sel.id === h.id ? 'active' : ''}" data-hsel="${e(h.id)}" style="--hc:${h.colour}"><i></i>${e(hustleLabel(h))}</button>`).join('')}
+                        <button class="hu-pill add" data-hnew>＋ New</button>
+                    </div>
+                    <div class="seg">${[['month', 'Month'], ['3m', '3 months'], ['year', 'Year'], ['all', 'All']].map(([k, l]) => `<button data-hrange="${k}" class="${range === k ? 'active' : ''}">${l}</button>`).join('')}</div>
+                </div>
+                ${hustleState.editing ? hustleEditorHtml(cc) : ''}
+                <div class="hu-kpis">
+                    <div class="${cc}"><div class="k">Income</div><div class="v" style="color:var(--pos)">${m(T.income)}</div><div class="s">${rangeName}</div></div>
+                    <div class="${cc}"><div class="k">Costs</div><div class="v" style="color:var(--neg)">${m(T.costs)}</div><div class="s">${T.count} transaction${T.count === 1 ? '' : 's'}</div></div>
+                    <div class="${cc}"><div class="k">Net profit</div><div class="v" style="color:${netCol(T.net)}">${T.net < 0 ? '−' : ''}${m(Math.abs(T.net))}</div><div class="s">${T.margin !== null ? `${Math.round(T.margin)}% margin` : 'no income yet'}</div></div>
+                    <div class="${cc}"><div class="k">This month at this pace</div><div class="v" style="color:${netCol(pace.projected)}">${pace.projected < 0 ? '−' : ''}${m(Math.abs(pace.projected))}</div><div class="s">${pace.expected !== null && pace.expected > 0 ? (pace.net >= pace.expected ? `<span style="color:var(--pos)">Ahead of pace</span> for ${money0(sel ? sel.target : sum(activeHustles(), h => Number(h.target) || 0))}` : `<span style="color:var(--warn)">Behind pace</span> for ${money0(sel ? sel.target : sum(activeHustles(), h => Number(h.target) || 0))}`) : `${Math.round(pace.frac * 100)}% through the month`}</div></div>
+                </div>`;
+
+            if (!sel) {
+                html += `<div class="hu-cards">${showList.map(h => hustleCardHtml(h, cc, range)).join('')}</div>`;
+                if (archived.length) html += `<div class="card-sub" style="margin:.2rem 0 1rem;">Archived: ${archived.map(h => `<button class="hu-link" data-hsel="${e(h.id)}">${e(hustleLabel(h))}</button>`).join(', ')}</div>`;
+            } else {
+                const cum = hustleCumulative(scope);
+                html += `<div class="${cc} hu-detail" style="--hc:${sel.colour}">
+                    <div class="dd-h"><h3><span class="hu-dot"></span>${e(hustleLabel(sel))}${sel.status === 'archived' ? ' <span class="pill">Archived</span>' : ''}</h3>
+                        <button class="btn btn-ghost btn-sm" data-hedit="${e(sel.id)}">Edit</button></div>
+                    <div class="hu-be">${hustleBreakEvenText(cum)}</div>
+                    ${cum.pts.length > 1 ? `<div class="hu-spark" id="hu-cum"></div><div class="card-sub">Running net profit since ${e(shortDate(cum.pts[0].d))}</div>` : ''}
+                    ${sel.target ? hustleTargetHtml(sel, scope) : ''}
+                </div>`;
+            }
+
+            html += `<div class="${cc}"><div class="dd-h"><h3>Income vs costs</h3><span class="card-sub">by month${sel ? '' : ', all hustles'}</span></div><div id="hu-months"></div></div>`;
+            html += hustleLedgerHtml(inRange, cc, rangeName);
+            host.innerHTML = html;
+
+            // Wiring
+            host.querySelectorAll('[data-hsel]').forEach(b => b.addEventListener('click', () => { hustleState.selected = b.dataset.hsel || null; hustleState.editing = null; hustleRender(); }));
+            host.querySelectorAll('[data-hrange]').forEach(b => b.addEventListener('click', () => { hustleState.range = b.dataset.hrange; hustleRender(); }));
+            host.querySelector('[data-hnew]').addEventListener('click', () => { hustleState.editing = 'new'; hustleRender(); });
+            host.querySelectorAll('[data-hedit]').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); hustleState.editing = b.dataset.hedit; hustleRender(); }));
+            host.querySelectorAll('[data-hcard]').forEach(c => c.addEventListener('click', () => { hustleState.selected = c.dataset.hcard; hustleRender(); }));
+            host.querySelectorAll('[data-htx]').forEach(r => r.addEventListener('click', () => {
+                const [pid, eid] = r.dataset.htx.split('|');
+                if (dailyIsMobile()) mobileOpenTxn(pid, eid);
+                else { currentPeriodId = pid; editExpense(eid); }
+            }));
+            if (hustleState.editing) hustleWireEditor(host);
+            showList.forEach(h => {
+                const el = host.querySelector(`[data-hspark="${h.id}"]`);
+                if (el) { const c = hustleCumulative(hustleEntries(h.id)); if (c.pts.length > 1) renderSpark(el, c.pts.map(p => p.v), { h: 46, negColor: 'var(--neg)', color: 'var(--pos)', labels: c.pts.map(p => shortDate(p.d)) }); }
+            });
+            const cumEl = host.querySelector('#hu-cum');
+            if (cumEl && sel) { const c = hustleCumulative(scope); renderSpark(cumEl, c.pts.map(p => p.v), { h: 90, negColor: 'var(--neg)', color: 'var(--pos)', labels: c.pts.map(p => shortDate(p.d)) }); }
+            hustleRenderMonths(host.querySelector('#hu-months'), scope);
+        }
+
+        function hustleBreakEvenText(cum) {
+            if (!cum.pts.length) return 'Nothing tagged yet. Pick this hustle when you add a transaction.';
+            if (cum.total >= 0 && cum.paidBack) return `✅ Paid for itself on <b>${escapeHtml(shortDate(cum.paidBack))}</b> · ${money0(cum.total)} profit all time`;
+            if (cum.total >= 0) return `✅ In profit from the start · ${money0(cum.total)} all time`;
+            return `⏳ <b>${money0(-cum.total)}</b> to go to break even`;
+        }
+
+        function hustleTargetHtml(h, scope) {
+            const p = hustleMonthPace(scope, Number(h.target));
+            const pct = Math.max(0, Math.min(100, p.net / h.target * 100));
+            const ahead = p.net >= p.expected;
+            return `<div class="hu-target">
+                <div class="hu-target-h"><span>This month: <b>${money0(p.net)}</b> of ${money0(h.target)}</span><span style="color:${ahead ? 'var(--pos)' : 'var(--warn)'};font-weight:700;">${ahead ? 'Ahead of pace' : 'Behind pace'}</span></div>
+                <div class="hu-track"><i style="width:${pct.toFixed(1)}%"></i><b style="left:${(p.frac * 100).toFixed(1)}%" title="Where you'd be at an even pace"></b></div>
+            </div>`;
+        }
+
+        function hustleCardHtml(h, cc, range) {
+            const e = escapeHtml, all = hustleEntries(h.id);
+            const T = hustleTotals(hustleInRange(all, range)), cum = hustleCumulative(all);
+            return `<div class="${cc} hu-card" data-hcard="${e(h.id)}" style="--hc:${h.colour}">
+                <div class="hu-card-h"><span class="hu-name"><span class="hu-dot"></span>${e(hustleLabel(h))}</span><button class="icon-btn-sm" data-hedit="${e(h.id)}" title="Edit" aria-label="Edit">✏️</button></div>
+                <div class="hu-net" style="color:${T.net >= 0 ? 'var(--pos)' : 'var(--neg)'}">${T.net < 0 ? '−' : ''}${money(Math.abs(T.net), { keepPence: Math.abs(T.net) < 100 })}</div>
+                <div class="hu-io"><span>In <b>${money0(T.income)}</b></span><span>Out <b>${money0(T.costs)}</b></span>${T.margin !== null ? `<span>${Math.round(T.margin)}% margin</span>` : ''}</div>
+                <div class="hu-spark-sm" data-hspark="${e(h.id)}"></div>
+                <div class="hu-be sm">${hustleBreakEvenText(cum)}</div>
+                ${h.target ? hustleTargetHtml(h, all) : ''}
+            </div>`;
+        }
+
+        function hustleLedgerHtml(list, cc, rangeName) {
+            const rows = list.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+            return `<div class="${cc}">
+                <div class="dd-h"><h3>Transactions</h3><span class="card-sub">${rows.length} in ${rangeName}</span></div>
+                ${rows.length ? rows.slice(0, 200).map(e => {
+                    const inc = e.category === 'Income';
+                    return `<div class="hu-tx" data-htx="${escapeHtml(e._pid)}|${escapeHtml(e.id)}">
+                        <div class="d">${escapeHtml(shortDate(e.date))}</div>
+                        <div class="t"><b>${escapeHtml(e.description || e.subcategory || '')}</b>${hustleBadgeHtml(e)}<span>${escapeHtml(e.category)} · ${escapeHtml(e.subcategory || '')} · ${escapeHtml(e.paymentMethod || '')}</span></div>
+                        <div class="a" style="color:${inc ? 'var(--pos)' : 'var(--text)'}">${inc ? '+' : '−'}${money(e._amt, { keepPence: true })}</div>
+                    </div>`;
+                }).join('') : `<div class="dd-note">Nothing tagged in ${rangeName}. Choose a side hustle when you add a transaction, or retag one from its details.</div>`}
+            </div>`;
+        }
+
+        // Income (up) and costs (down) for the last 6 months, with the net on top
+        function hustleRenderMonths(el, scope) {
+            if (!el) return;
+            const t = todayLocal(), months = [];
+            for (let i = 5; i >= 0; i--) months.push(new Date(t.getFullYear(), t.getMonth() - i, 1));
+            const data = months.map(m0 => {
+                const m1 = new Date(m0.getFullYear(), m0.getMonth() + 1, 1);
+                const T = hustleTotals(scope.filter(e => { const d = parseYMD(e.date); return d >= m0 && d < m1; }));
+                return { label: m0.toLocaleDateString('en-GB', { month: 'short' }), ...T };
+            });
+            if (!data.some(d => d.count)) { el.innerHTML = '<div class="dd-note">Nothing tagged in the last 6 months yet.</div>'; return; }
+            const W = Math.max(280, el.clientWidth || 600), H = W < 520 ? 170 : 210, top = 18, bot = H - 20, mid = top + (bot - top) * 0.62;
+            const max = Math.max(1, ...data.map(d => Math.max(d.income, d.costs)));
+            const upH = mid - top - 4, dnH = bot - mid - 4;
+            const scale = v => v / max;
+            const slot = W / data.length, bw = Math.min(34, slot * 0.42);
+            const fs = W < 520 ? 9.5 : 11;
+            let svg = `<line x1="0" x2="${W}" y1="${mid}" y2="${mid}" style="stroke:var(--line-strong)"/>`;
+            data.forEach((d, i) => {
+                const cx = slot * i + slot / 2;
+                const ih = scale(d.income) * upH, ch = scale(d.costs) * dnH;
+                if (d.income) svg += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${(mid - ih).toFixed(1)}" width="${bw.toFixed(1)}" height="${ih.toFixed(1)}" rx="3" style="fill:var(--pos)"><title>${d.label}: ${money(d.income)} in</title></rect>`;
+                if (d.costs) svg += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${mid.toFixed(1)}" width="${bw.toFixed(1)}" height="${ch.toFixed(1)}" rx="3" style="fill:var(--neg)" opacity=".75"><title>${d.label}: ${money(d.costs)} out</title></rect>`;
+                if (d.count) svg += `<text x="${cx.toFixed(1)}" y="${(mid - ih - 5).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="700" style="fill:${d.net >= 0 ? 'var(--pos)' : 'var(--neg)'}">${d.net >= 0 ? '+' : '−'}${money0(Math.abs(d.net)).replace('-', '')}</text>`;
+                svg += `<text x="${cx.toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="${fs}" style="fill:var(--muted)">${d.label}</text>`;
+            });
+            el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;max-width:100%;overflow:visible" role="img" aria-label="Income and costs by month">${svg}</svg>
+                <div class="dd-note"><span style="color:var(--pos)">■</span> income &nbsp; <span style="color:var(--neg)">■</span> costs &nbsp; numbers are the month's net profit</div>`;
+        }
+
+        // ---- Create / edit ----
+        function hustleEditorHtml(cc) {
+            const isNew = hustleState.editing === 'new';
+            const h = isNew ? { name: '', emoji: '', colour: HUSTLE_COLOURS[hustles.length % HUSTLE_COLOURS.length], target: 0, status: 'active' } : hustleById(hustleState.editing);
+            if (!h) return '';
+            const e = escapeHtml, used = hustleEntries(isNew ? '__none' : h.id).length;
+            return `<div class="${cc} hu-editor">
+                <div class="dd-h"><h3>${isNew ? 'New side hustle' : 'Edit ' + e(h.name)}</h3></div>
+                <div class="hu-form">
+                    <label>Name<input class="field" id="hu-name" value="${e(h.name)}" maxlength="40" placeholder="e.g. YouTube"></label>
+                    <label>Emoji<input class="field" id="hu-emoji" value="${e(h.emoji || '')}" maxlength="4" placeholder="🎥"></label>
+                    <label>Monthly profit goal (£)<input class="field" id="hu-target" type="number" min="0" step="10" value="${h.target || ''}" placeholder="Optional"></label>
+                </div>
+                <div class="hu-swatches">${HUSTLE_COLOURS.map(c => `<button type="button" class="hu-sw ${c === h.colour ? 'on' : ''}" data-hcol="${c}" style="background:${c}" aria-label="Colour"></button>`).join('')}</div>
+                <div class="ai-prop-actions" style="justify-content:space-between;">
+                    <div style="display:flex;gap:.4rem;">${isNew ? '' : `<button class="btn btn-ghost btn-sm" data-harch>${h.status === 'archived' ? 'Unarchive' : 'Archive'}</button>${used ? '' : '<button class="btn btn-danger btn-sm" data-hdel>Delete</button>'}`}</div>
+                    <div style="display:flex;gap:.4rem;"><button class="btn btn-ghost btn-sm" data-hcancel>Cancel</button><button class="btn btn-primary btn-sm" data-hsave>${isNew ? 'Create' : 'Save'}</button></div>
+                </div>
+                ${!isNew && used ? `<div class="dd-note" style="margin-top:.4rem;">${used} transaction${used === 1 ? ' is' : 's are'} tagged to this hustle, so it can be archived but not deleted. Renaming updates them all.</div>` : ''}
+            </div>`;
+        }
+        function hustleWireEditor(host) {
+            const isNew = hustleState.editing === 'new';
+            let colour = isNew ? HUSTLE_COLOURS[hustles.length % HUSTLE_COLOURS.length] : (hustleById(hustleState.editing) || {}).colour;
+            host.querySelectorAll('[data-hcol]').forEach(b => b.addEventListener('click', () => {
+                colour = b.dataset.hcol; host.querySelectorAll('[data-hcol]').forEach(x => x.classList.toggle('on', x === b));
+            }));
+            host.querySelector('[data-hcancel]').addEventListener('click', () => { hustleState.editing = null; hustleRender(); });
+            host.querySelector('[data-hsave]').addEventListener('click', () => {
+                const name = host.querySelector('#hu-name').value.trim();
+                if (!name) { toast('Give it a name.', { type: 'error' }); return; }
+                const fields = { name: name.slice(0, 40), emoji: host.querySelector('#hu-emoji').value.trim().slice(0, 4), colour,
+                    target: Math.max(0, Math.round(Number(host.querySelector('#hu-target').value) || 0)) };
+                if (isNew) {
+                    if (hustles.some(h => h.name.toLowerCase() === name.toLowerCase())) { toast('You already have a hustle with that name.', { type: 'error' }); return; }
+                    const h = hustleCreate(name, fields); hustleState.selected = h.id;
+                } else {
+                    Object.assign(hustleById(hustleState.editing), fields); hustleSaveList();
+                }
+                hustleState.editing = null; hustleRender();
+            });
+            const arch = host.querySelector('[data-harch]');
+            if (arch) arch.addEventListener('click', () => {
+                const h = hustleById(hustleState.editing); h.status = h.status === 'archived' ? 'active' : 'archived';
+                hustleSaveList(); hustleState.editing = null; hustleRender();
+            });
+            const del = host.querySelector('[data-hdel]');
+            if (del) del.addEventListener('click', () => {
+                if (!confirm('Delete this side hustle?')) return;
+                hustles = hustles.filter(h => h.id !== hustleState.editing);
+                hustleSaveList(); hustleState.editing = null; hustleState.selected = null; hustleRender();
+            });
+        }
+
+        // Small summary card on the phone's home screen
+        function hustleHomeCardHtml() {
+            if (!hustles.length) return `<div class="m-card hu-home" onclick="hustleOpen(null)"><div><b>🚀 Side hustles</b><span>Tag spending and income to see what each one makes</span></div><span class="hu-go">Set up ›</span></div>`;
+            const p = hustleMonthPace(hustleEntries(null), 0);
+            return `<div class="m-card hu-home" onclick="hustleOpen(null)"><div><b>🚀 Side hustles</b><span>This month ${p.net < 0 ? '−' : ''}${money0(Math.abs(p.net))} net · ${activeHustles().length} active</span></div><span class="hu-go">Open ›</span></div>`;
+        }
+        let hustleResizeTimer = null;
+        // Redraw at the new width on desktop (not on phones, where the keyboard resizes the window)
+        window.addEventListener('resize', () => { if (dailyIsMobile()) return; clearTimeout(hustleResizeTimer); hustleResizeTimer = setTimeout(hustleRefreshIfVisible, 200); });
 
         // ============================================
         // APP STARTUP

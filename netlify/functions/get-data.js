@@ -59,11 +59,19 @@ exports.handler = async (event, context) => {
         bankAccountsArray = bankAccountsResult.rows[0].app_config.bankAccounts || [];
     }
 
-    // 4. Combine all into a single object for the app
+    // 4. Side hustles (subcategories_data table with id = 3)
+    const hustlesResult = await client.query('SELECT app_config FROM subcategories_data WHERE id = 3');
+    let hustlesArray = [];
+    if (hustlesResult.rows.length > 0 && hustlesResult.rows[0].app_config) {
+        hustlesArray = hustlesResult.rows[0].app_config.hustles || [];
+    }
+
+    // 5. Combine all into a single object for the app
     const fullDataObject = {
         periods: periodsArray,
         subcategories: subcategoriesObject,
-        bankAccounts: bankAccountsArray
+        bankAccounts: bankAccountsArray,
+        hustles: hustlesArray
     };
 
     // 4. Return the full object

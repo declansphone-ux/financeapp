@@ -69,7 +69,17 @@ exports.handler = async (event, context) => {
     `;
     await client.query(upsertBankAccountsQuery, [bankAccountsJsonString]);
 
-    // --- 4. Commit Transaction ---
+    // --- 4. Save Side Hustles (subcategories_data table with id=3) ---
+    // Only when the app sends the list, so an older page can't wipe it
+    if (Array.isArray(fullDataObject.hustles)) {
+      await client.query(
+        `INSERT INTO subcategories_data (id, app_config) VALUES (3, $1)
+         ON CONFLICT (id) DO UPDATE SET app_config = $1;`,
+        [JSON.stringify({ hustles: fullDataObject.hustles })]
+      );
+    }
+
+    // --- 5. Commit Transaction ---
     await client.query('COMMIT');
 
     return {
