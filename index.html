@@ -1388,6 +1388,12 @@
         .dd-prev b { color: var(--text); }
         .dd-prev .dt-plus { flex-shrink: 0; }
         .dd-rec { font-size: .75rem; font-weight: 700; color: var(--warn); background: var(--warn-soft); padding: .25rem .6rem; border-radius: 999px; white-space: nowrap; }
+        .dd-recs { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
+        .dd-recs-t { background: var(--warn-soft); border-radius: 12px; padding: .65rem .8rem; }
+        .dd-recs-t .k { font-size: .7rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+        .dd-recs-t .v { font-weight: 750; font-size: 1.3rem; margin-top: .15rem; }
+        .dd-recs-t .v small { font-weight: 500; color: var(--muted); font-size: .75rem; }
+        .dd-recs-t .s { font-size: .72rem; color: var(--muted); margin-top: .1rem; }
         .dd-cal { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--line); }
         .dd-wstats { grid-template-columns: repeat(5, 1fr); }
         @media (max-width: 900px) { .dd-wstats { grid-template-columns: repeat(2, 1fr); } .dd-wstats > div:last-child { grid-column: span 2; } }
@@ -9509,6 +9515,41 @@ function renderPeriodComparisonTable(periods) {
             }));
             return best;
         }
+        // Best set ever for a bar exercise: heaviest weight, then most reps at
+        // that weight. { reps, kg, date, mostReps } or null, where mostReps is
+        // the most reps in one set at any weight (shown when it's a different set).
+        function dailySetRecord(key) {
+            let best = null, most = null;
+            Object.keys(dailyState.logs).sort().forEach(dt => (dailyState.logs[dt][key] || []).forEach(s => {
+                const reps = Number(s.reps) || 0, kg = Number(s.kg) || 0;
+                if (!(reps > 0)) return;
+                if (!best || kg > best.kg || (kg === best.kg && reps > best.reps)) best = { reps, kg, date: dt };
+                if (!most || reps > most.reps || (reps === most.reps && kg > most.kg)) most = { reps, kg, date: dt };
+            }));
+            if (best) best.mostReps = most;
+            return best;
+        }
+        function dailyRecordsHtml(cc) {
+            const e = escapeHtml, fmtKg = v => (Math.round(v * 10) / 10).toLocaleString('en-GB');
+            const pu = dailyPressupRecord();
+            const tile = (icon, label, value, sub) => `<div class="dd-recs-t">
+                <div class="k">${icon} ${e(label)}</div>
+                <div class="v">${value}</div>
+                <div class="s">${sub}</div>
+            </div>`;
+            const tiles = [tile('💪', 'Press-ups', pu ? `${pu.n} <small>in one go</small>` : '–', pu ? e(shortDate(pu.date)) : 'No sets yet')]
+                .concat(DAILY_SETS.map(it => {
+                    const r = dailySetRecord(it.key);
+                    if (!r) return tile(it.icon, it.label, '–', 'No sets yet');
+                    const m = r.mostReps;
+                    const extra = m && (m.reps !== r.reps || m.kg !== r.kg) ? ` · most reps ${m.reps} × ${fmtKg(m.kg)} kg` : '';
+                    return tile(it.icon, it.label, `${r.reps} × ${fmtKg(r.kg)} <small>kg</small>`, e(shortDate(r.date)) + extra);
+                }));
+            return `<div class="${cc}">
+                <div class="dd-h"><h3>🏆 Personal bests</h3><span class="card-sub">best single set ever</span></div>
+                <div class="dd-recs">${tiles.join('')}</div>
+            </div>`;
+        }
         // The most recent day before `date` that has something for `has`, e.g. press-ups or arms sets
         function dailyPrevSession(date, has) {
             const keys = Object.keys(dailyState.logs).filter(k => k < date).sort().reverse();
@@ -9679,6 +9720,7 @@ function renderPeriodComparisonTable(periods) {
                         ${foodCard}
                         ${runCard}
                         ${dailySummaryHtml(date, cc)}
+                        ${dailyRecordsHtml(cc)}
                     </div>
                 </div>
                 ${dailyWeightCardHtml(cc)}`;
@@ -9706,7 +9748,12 @@ function renderPeriodComparisonTable(periods) {
                 if (!(reps > 0) || reps > 500 || !(kg >= 0) || kg > 500 || host.querySelector(`[data-kg="${k}"]`).value === '') {
                     toast('Enter reps and the weight in kg.', { type: 'error' }); return;
                 }
+                const before = dailySetRecord(k);
                 dailyUpdate(date, x => { (x[k] = x[k] || []).push({ reps, kg }); });
+                if (before && (kg > before.kg || (kg === before.kg && reps > before.reps))) {
+                    const it = DAILY_SETS.find(y => y.key === k);
+                    setTimeout(() => toast(`🏆 New ${it.label.toLowerCase()} best: ${reps} × ${kg} kg (was ${before.reps} × ${before.kg} kg)`, { type: 'success', duration: 4000 }), 350);
+                }
             }));
             host.querySelectorAll('[data-reps]').forEach(inp => inp.addEventListener('keydown', ev => {
                 if (ev.key === 'Enter') host.querySelector(`[data-set-add="${inp.dataset.reps}"]`).click();
