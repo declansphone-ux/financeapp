@@ -1476,8 +1476,6 @@
                 <button class="nav-tab active" id="tab-home">Home</button>
                 <button class="nav-tab" id="tab-daily">Today</button>
                 <button class="nav-tab" id="tab-hustles">Hustles</button>
-                <button class="nav-tab" id="tab-recaps">Recaps</button>
-                <button class="nav-tab" id="tab-milestones">Milestones</button>
                 <button class="nav-tab" id="tab-summary">Summary</button>
                 <button class="nav-tab" id="tab-ai">✦ AI</button>
             </nav>
@@ -1536,10 +1534,11 @@
             <div class="page-head">
                 <div>
                     <div class="eyebrow">Your money, story style</div>
-                    <h2>Recaps</h2>
+                    <h2>Summary</h2>
                 </div>
-                <span class="card-sub">Tap any card to play. Use ← → or click the sides to skip, space to pause.</span>
+                <div class="seg sum-tabs"><button data-sumtab="summary">Overview</button><button data-sumtab="recaps">Recaps</button><button data-sumtab="milestones">Milestones</button></div>
             </div>
+            <p class="card-sub" style="margin:-.9rem 0 1.1rem;">Tap any card to play. Use ← → or click the sides to skip, space to pause.</p>
             <div class="recap-grid" id="recaps-grid"></div>
         </section>
 
@@ -1548,10 +1547,11 @@
             <div class="page-head">
                 <div>
                     <div class="eyebrow">How far you've come</div>
-                    <h2>Milestones</h2>
+                    <h2>Summary</h2>
                 </div>
-                <span class="card-sub">Badges unlock automatically from your data. Records and watch-outs update as you go.</span>
+                <div class="seg sum-tabs"><button data-sumtab="summary">Overview</button><button data-sumtab="recaps">Recaps</button><button data-sumtab="milestones">Milestones</button></div>
             </div>
+            <p class="card-sub" style="margin:-.9rem 0 1.1rem;">Badges unlock automatically from your data. Records and watch-outs update as you go.</p>
             <div id="milestones-content"></div>
         </section>
 
@@ -1664,6 +1664,7 @@
                     <div class="eyebrow">Every period, side by side</div>
                     <h2>Summary</h2>
                 </div>
+                <div class="seg sum-tabs"><button data-sumtab="summary">Overview</button><button data-sumtab="recaps">Recaps</button><button data-sumtab="milestones">Milestones</button></div>
             </div>
             <div id="full-summary-content"></div>
         </section>
@@ -4261,9 +4262,14 @@
             document.getElementById('tab-settings').classList.remove('active');
             document.getElementById(sectionId).classList.add('active');
             if (sectionId === 'home') { document.getElementById('tab-home').classList.add('active'); loadPeriods(); }
-            if (sectionId === 'recaps') { document.getElementById('tab-recaps').classList.add('active'); renderRecapsPage(); }
-            if (sectionId === 'milestones') { document.getElementById('tab-milestones').classList.add('active'); renderMilestonesPage(); }
-            if (sectionId === 'summary') { document.getElementById('tab-summary').classList.add('active'); loadFullSummary(); }
+            // Recaps and Milestones live under Summary
+            if (sectionId === 'summary' || sectionId === 'recaps' || sectionId === 'milestones') {
+                document.getElementById('tab-summary').classList.add('active');
+                document.querySelectorAll('.sum-tabs [data-sumtab]').forEach(b => b.classList.toggle('active', b.dataset.sumtab === sectionId));
+            }
+            if (sectionId === 'recaps') renderRecapsPage();
+            if (sectionId === 'milestones') renderMilestonesPage();
+            if (sectionId === 'summary') loadFullSummary();
             if (sectionId === 'ai') { document.getElementById('tab-ai').classList.add('active'); aiRender(); }
             if (sectionId === 'daily') { document.getElementById('tab-daily').classList.add('active'); dailyRenderDetail(); }
             if (sectionId === 'hustles') { document.getElementById('tab-hustles').classList.add('active'); hustleRender(); }
@@ -8089,9 +8095,8 @@ function renderPeriodComparisonTable(periods) {
             document.getElementById('btn-theme-toggle').addEventListener('click', toggleTheme);
 
             document.getElementById('tab-home').addEventListener('click', () => showSection('home'));
-            document.getElementById('tab-recaps').addEventListener('click', () => showSection('recaps'));
-            document.getElementById('tab-milestones').addEventListener('click', () => showSection('milestones'));
             document.getElementById('tab-summary').addEventListener('click', () => showSection('summary'));
+            document.querySelectorAll('.sum-tabs [data-sumtab]').forEach(b => b.addEventListener('click', () => showSection(b.dataset.sumtab)));
             document.getElementById('tab-ai').addEventListener('click', () => showSection('ai'));
             document.getElementById('tab-daily').addEventListener('click', () => showSection('daily'));
             document.getElementById('tab-hustles').addEventListener('click', () => { hustleState.selected = null; showSection('hustles'); });
