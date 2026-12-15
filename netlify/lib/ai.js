@@ -69,7 +69,7 @@ function netWorth(balances, accounts) {
   return total;
 }
 
-function txnLine(e) {
+function txnLine(e, hustleNames) {
   const parts = [
     e.date,
     gbp(e.amount),
@@ -78,6 +78,7 @@ function txnLine(e) {
     e.description || '',
     e.paymentMethod || '',
     (e.sharedAllocations || []).length ? `split with ${e.sharedAllocations.map((s) => `${s.name} ${gbp(s.amount)}`).join(', ')}` : null,
+    e.hustle && hustleNames && hustleNames[e.hustle] ? `side hustle: ${hustleNames[e.hustle]}` : null,
     e.id ? `id ${e.id}` : null,
   ];
   return parts.filter((x) => x !== null).join(' | ');
@@ -91,6 +92,8 @@ function buildContext(data, opts = {}) {
   const latest = periods[periods.length - 1];
   const balances = latest ? latest.startingBalances || {} : {};
   const fullDetail = opts.fullDetailPeriods || 4;
+  const hustleNames = {};
+  (data.hustles || []).forEach((h) => { hustleNames[h.id] = h.name; });
 
   const out = [];
   out.push(`Today: ${today}. Currency: GBP. The user is in the UK.`);
@@ -103,6 +106,10 @@ function buildContext(data, opts = {}) {
     out.push('');
     out.push('PEOPLE WHO OWE THE USER MONEY:');
     owed.forEach((o) => out.push(`- ${o.name}: ${gbp(o.amount)}`));
+  }
+  if ((data.hustles || []).length) {
+    out.push('');
+    out.push('SIDE HUSTLES (transactions tagged to one are its income or costs): ' + data.hustles.map((h) => h.name + (h.status === 'archived' ? ' (archived)' : '')).join(', '));
   }
   out.push('');
   out.push('CATEGORIES > SUBCATEGORIES the app uses:');
@@ -126,7 +133,7 @@ function buildContext(data, opts = {}) {
     out.push(`Period ${p.startDate} to ${p.endDate}:`);
     const list = [...(p.expenses || [])].sort((a, b) => String(a.date).localeCompare(String(b.date)));
     if (!list.length) out.push('  (none)');
-    list.forEach((e) => out.push('  ' + txnLine(e)));
+    list.forEach((e) => out.push('  ' + txnLine(e, hustleNames)));
   });
   return out.join('\n');
 }
