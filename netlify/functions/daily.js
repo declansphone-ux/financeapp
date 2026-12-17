@@ -2,10 +2,16 @@
 //
 // The daily to-do log: what was ticked, press-ups and workout sets, by date.
 // GET  ?from=YYYY-MM-DD&to=YYYY-MM-DD -> { logs: { 'YYYY-MM-DD': {...} } }
+//                                        plus weights: [{ date, weight, fat }]: older weigh-ins (kg)
+//                                        from the scales export in netlify/data/weight-history.json
 // POST { date, data }                 -> { ok: true }   (replaces that day)
 
 const { requireAuth, json } = require('../lib/auth');
 const { withClient, ensureDailySchema } = require('../lib/db');
+
+// [date, kg, body fat %] per day, exported from the INSMART scales
+const WEIGHT_HISTORY = require('../data/weight-history.json')
+  .map(([date, weight, fat]) => ({ date, weight, fat }));
 
 const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
@@ -22,7 +28,7 @@ exports.handler = async (event) => {
         const { rows } = await c.query('SELECT date, data FROM daily_log WHERE date >= $1 AND date <= $2', [q.from, q.to]);
         const logs = {};
         rows.forEach((r) => { logs[r.date] = typeof r.data === 'string' ? JSON.parse(r.data) : r.data; });
-        return json(200, { logs });
+        return json(200, { logs, weights: WEIGHT_HISTORY });
       });
     }
 

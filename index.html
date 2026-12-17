@@ -1426,8 +1426,10 @@
         .dd-recs-t .v small { font-weight: 500; color: var(--muted); font-size: .75rem; }
         .dd-recs-t .s { font-size: .72rem; color: var(--muted); margin-top: .1rem; }
         .dd-cal { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--line); }
-        .dd-wstats { grid-template-columns: repeat(5, 1fr); }
-        @media (max-width: 900px) { .dd-wstats { grid-template-columns: repeat(2, 1fr); } .dd-wstats > div:last-child { grid-column: span 2; } }
+        .dd-wstats { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+        .dd-wstats .v small { white-space: nowrap; }
+        @media (max-width: 1250px) { .dd-wstats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+        @media (max-width: 900px) { .dd-wstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dd-wstats > div:last-child { grid-column: span 2; } }
         .dd-weight .dd-h { align-items: center; }
 
         /* ============================================
@@ -9436,6 +9438,7 @@ function renderPeriodComparisonTable(periods) {
                 // Everything logged (a few numbers a day), so records are all-time
                 const res = await dailyFetch('daily', { query: `?from=2020-01-01&to=${dailyToday()}` });
                 dailyState.logs = res.logs || {};
+                dailyState.history = res.weights || [];
             } catch (e) { console.warn('daily load failed', e); }
             dailyState.loaded = true;
             dailyRefreshAll();
@@ -9456,7 +9459,22 @@ function renderPeriodComparisonTable(periods) {
         });
 
         // ---- Life Tracker lookups ----
-        function dailyWeight(date) { const h = dailyState.health; return h && (h.weights || []).find(w => w.date === date && w.weight); }
+        // Every weigh-in, oldest first: the scales history (kg, converted to your
+        // Life Tracker unit) with the Life Tracker's own weigh-ins on top
+        let dailyWeightsCache = null;
+        function dailyWeights() {
+            const h = dailyState.health, hist = dailyState.history || [], unit = dailyUnit();
+            const c = dailyWeightsCache;
+            if (c && c.h === h && c.hist === hist && c.unit === unit) return c.list;
+            const per = { kg: 1, lb: 0.45359237, st: 6.35029318 }[unit] || 1;
+            const byDate = {};
+            hist.forEach(w => { if (w.weight) byDate[w.date] = { date: w.date, weight: Math.round(w.weight / per * 100) / 100, fat: w.fat, imported: true }; });
+            ((h && h.weights) || []).forEach(w => { if (w.weight) byDate[w.date] = w; });
+            const list = Object.keys(byDate).sort().map(d => byDate[d]);
+            dailyWeightsCache = { h, hist, unit, list, byDate };
+            return list;
+        }
+        function dailyWeight(date) { dailyWeights(); return dailyWeightsCache.byDate[date] || null; }
         function dailyEnergy(date) { const h = dailyState.health; return h && (h.energy || []).find(x => x.date === date); }
         function dailyRuns(date) { const h = dailyState.health; return h ? (h.runs || []).filter(r => r.date === date && /run/i.test(r.type || 'run')) : []; }
         function dailyUnit() { return (dailyState.health && dailyState.health.weightUnit) || 'kg'; }
@@ -9478,7 +9496,7 @@ function renderPeriodComparisonTable(periods) {
             let rest = null, restNow = null;
             if (en.resting > 0 && asOf >= 120) { restNow = en.resting; rest = frac >= 0.98 ? en.resting : en.resting / frac; }
             else {
-                const w = ((dailyState.health && dailyState.health.weights) || []).filter(x => x.weight && x.date <= date).pop();
+                const w = dailyWeights().filter(x => x.date <= date).pop();
                 const per = { kg: 1, lb: 0.45359237, st: 6.35029318 }[dailyUnit()] || 1;
                 if (w) { const kg = w.weight * per; rest = w.fat ? 370 + 21.6 * kg * (1 - w.fat / 100) : 22 * kg; restNow = rest * frac; }
             }
@@ -9809,36 +9827,66 @@ function renderPeriodComparisonTable(periods) {
         }
 
         // ---- Weight section (full width) ----
+        // Ranges in days; 0 is everything
+        const DAILY_WEIGHT_RANGES = [[30, '30 days'], [90, '90 days'], [365, '1 year'], [0, 'All']];
+        function dailyWeightRange() { const r = dailyState.weightRange; return r === undefined || r === null ? 90 : r; }
         function dailyWeightSeries() {
-            const H = dailyState.health, days = dailyState.weightRange || 90;
+            const days = dailyWeightRange();
+            if (!days) return dailyWeights();
             const from = ymd(addDays(todayLocal(), -days));
-            return ((H && H.weights) || []).filter(w => w.weight && w.date >= from);
+            return dailyWeights().filter(w => w.date >= from);
+        }
+        // Your weight around a date: the average of the 7 days up to it, or
+        // failing that the nearest weigh-in within a fortnight. null if none.
+        function dailyWeightAround(all, date) {
+            const from = ymd(addDays(parseYMD(date), -6));
+            const wk = all.filter(w => w.date >= from && w.date <= date);
+            if (wk.length) return sum(wk, w => w.weight) / wk.length;
+            const t = parseYMD(date).getTime();
+            let best = null, gap = 15 * 864e5;
+            all.forEach(w => { const g = Math.abs(parseYMD(w.date).getTime() - t); if (g < gap) { gap = g; best = w; } });
+            return best ? best.weight : null;
+        }
+        // Short date, with the year when it isn't this year
+        function dailyDateY(d) {
+            const x = parseYMD(d);
+            return x.getFullYear() === todayLocal().getFullYear() ? shortDate(d)
+                : x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
         }
         function dailyWeightCardHtml(cc) {
             const H = dailyState.health, e = escapeHtml, unit = dailyUnit(), b = dailyWeightBands();
-            const all = ((H && H.weights) || []).filter(w => w.weight);
+            const all = dailyWeights();
             const ws = dailyWeightSeries();
-            const range = dailyState.weightRange || 90;
+            const range = dailyWeightRange();
             const today = dailyToday(), t = todayLocal();
-            const avgOf = (from, to) => { const l = all.filter(w => w.date > from && w.date <= to); return l.length ? sum(l, w => w.weight) / l.length : null; };
-            const w7 = avgOf(ymd(addDays(t, -7)), today), wPrev = avgOf(ymd(addDays(t, -14)), ymd(addDays(t, -7)));
-            const delta = w7 !== null && wPrev !== null ? w7 - wPrev : null;
+            const now = dailyWeightAround(all, today);
             const latest = all[all.length - 1];
             const low = ws.length ? ws.reduce((m, w) => w.weight < m.weight ? w : m) : null;
             const stat = (k, v) => `<div><div class="k">${k}</div><div class="v">${v}</div></div>`;
+            // Change against a week, a month and a year ago (7-day averages, so one heavy morning doesn't skew it)
+            const vs = (label, back) => {
+                const then = now === null ? null : dailyWeightAround(all, ymd(addDays(t, -back)));
+                if (then === null) return stat(label, '–');
+                const d = now - then;
+                return stat(label, `<span style="color:${d <= 0 ? 'var(--pos)' : 'var(--warn)'}">${d > 0 ? '+' : ''}${d.toFixed(1)}</span> <small>${unit} · was ${then.toFixed(1)}</small>`);
+            };
+            const rangeName = (DAILY_WEIGHT_RANGES.find(r => r[0] === range) || [0, 'All'])[1].toLowerCase();
+            const imported = all.filter(w => w.imported).length;
             return `<div class="${cc} dd-weight" style="margin-top:1rem;">
                 <div class="dd-h"><h3>⚖️ Weight</h3>
-                    <div class="seg">${[30, 90, 120].map(n => `<button data-wrange="${n}" class="${range === n ? 'active' : ''}">${n === 120 ? 'All' : n + ' days'}</button>`).join('')}</div>
+                    <div class="seg">${DAILY_WEIGHT_RANGES.map(([n, l]) => `<button data-wrange="${n}" class="${range === n ? 'active' : ''}">${l}</button>`).join('')}</div>
                 </div>
                 ${latest ? `<div class="dd-stats dd-wstats">
                     ${stat('Latest', `<span style="color:${dailyWeightColour(latest.weight)}">${latest.weight}</span> <small>${unit} · ${e(shortDate(latest.date))}</small>`)}
-                    ${stat('7-day average', w7 !== null ? `${w7.toFixed(1)} <small>${unit}</small>` : '–')}
-                    ${stat('vs week before', delta !== null ? `<span style="color:${delta <= 0 ? 'var(--pos)' : 'var(--warn)'}">${delta > 0 ? '+' : ''}${delta.toFixed(1)}</span> <small>${unit}</small>` : '–')}
-                    ${stat(`Lowest (${range === 120 ? 'all' : range + ' days'})`, low ? `${low.weight} <small>${unit} · ${e(shortDate(low.date))}</small>` : '–')}
+                    ${stat('7-day average', now !== null ? `${now.toFixed(1)} <small>${unit}</small>` : '–')}
+                    ${vs('vs last week', 7)}
+                    ${vs('vs last month', 30)}
+                    ${vs('vs last year', 365)}
+                    ${stat(`Lowest (${rangeName})`, low ? `${low.weight} <small>${unit} · ${e(dailyDateY(low.date))}</small>` : '–')}
                     ${stat(`To ${b.target} ${unit}`, latest.weight > b.target ? `${(latest.weight - b.target).toFixed(1)} <small>${unit} to go</small>` : 'At target 🎯')}
                 </div>` : ''}
                 ${ws.length > 1 ? `<div id="dd-weight-chart" style="margin-top:.9rem;"></div>
-                    <div class="dd-note" style="margin-top:.4rem;"><span style="color:var(--neg)">●</span> above ${b.upper} ${unit} &nbsp; <span style="color:var(--warn)">●</span> ${b.target}–${b.upper} ${unit} &nbsp; <span style="color:var(--pos)">●</span> ${b.target} ${unit} or under</div>`
+                    <div class="dd-note" style="margin-top:.4rem;"><span style="color:var(--neg)">●</span> above ${b.upper} ${unit} &nbsp; <span style="color:var(--warn)">●</span> ${b.target}–${b.upper} ${unit} &nbsp; <span style="color:var(--pos)">●</span> ${b.target} ${unit} or under${imported ? ` &nbsp;·&nbsp; weigh-ins since ${e(dailyDateY(all[0].date))}` : ''}</div>`
                     : `<div class="dd-note">${H ? 'Weigh-ins from your scales show here.' : 'Loading…'}</div>`}
             </div>`;
         }
@@ -9930,6 +9978,21 @@ function renderPeriodComparisonTable(periods) {
             const stop = v => Math.min(1, Math.max(0, Y(v) / H)).toFixed(4);
             const last = ws[ws.length - 1], lp = pts[pts.length - 1];
             const showUpper = b.upper > lo && b.upper < hi;
+            // Markers along the bottom: months on medium ranges, years on long ones
+            const span = (t1 - t0) / 864e5, ticks = [], f0 = parseYMD(ws[0].date);
+            if (span > 75) {
+                const yearly = span > 500;
+                const d = new Date(f0.getFullYear(), yearly ? 0 : f0.getMonth(), 1);
+                const step = yearly ? 12 : span > 250 ? 3 : 1;
+                for (; d.getTime() <= t1; d.setMonth(d.getMonth() + step)) {
+                    if (d.getTime() <= t0) continue;
+                    const x = padL + (d.getTime() - t0) / (t1 - t0) * (W - padL - padR);
+                    if (x < padL + 75 || x > W - padR - 60) continue;
+                    const lbl = yearly ? String(d.getFullYear()) : d.toLocaleDateString('en-GB', { month: 'short' }) + (d.getMonth() === 0 ? ' ' + String(d.getFullYear()).slice(2) : '');
+                    ticks.push(`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${padT}" y2="${H - padB}" style="stroke:var(--line)" stroke-width="1"/>
+                        <text x="${x.toFixed(1)}" y="${H - 2}" text-anchor="middle" font-size="${fs}" style="fill:var(--muted)">${lbl}</text>`);
+                }
+            }
             el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;overflow:visible;max-width:100%" role="img" aria-label="Weight trend with a ${b.target} ${unit} target">
                 <defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}">
                     <stop offset="0" style="stop-color:var(--neg)"/><stop offset="${stop(b.upper)}" style="stop-color:var(--neg)"/>
@@ -9944,12 +10007,13 @@ function renderPeriodComparisonTable(periods) {
                 <path d="${smoothPath(pts)}" fill="none" style="stroke:url(#${gid})" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
                 ${pts.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${dotR}" style="fill:${dailyWeightColour(ws[i].weight)}"/>`).join('')}
                 <circle cx="${lp[0].toFixed(1)}" cy="${lp[1].toFixed(1)}" r="4.5" style="fill:${dailyWeightColour(last.weight)};stroke:var(--surface)" stroke-width="2"/>
-                <text x="${padL}" y="${H - 2}" font-size="${fs}" style="fill:var(--muted)">${e2(shortDate(ws[0].date))}</text>
-                <text x="${W - padR}" y="${H - 2}" text-anchor="end" font-size="${fs}" style="fill:var(--muted)">${e2(shortDate(last.date))}</text>
+                ${ticks.join('')}
+                <text x="${padL}" y="${H - 2}" font-size="${fs}" style="fill:var(--muted)">${e2(dailyDateY(ws[0].date))}</text>
+                <text x="${W - padR}" y="${H - 2}" text-anchor="end" font-size="${fs}" style="fill:var(--muted)">${e2(dailyDateY(last.date))}</text>
                 <circle class="hover-dot" r="4.5" cx="-10" cy="-10" style="fill:var(--text);stroke:var(--surface)" stroke-width="2" opacity="0"/>
                 <rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>
             </svg>`;
-            bindSeriesHover(el.querySelector('svg'), pts, i => `${shortDate(ws[i].date)}<br><b>${ws[i].weight} ${unit}</b>`, i => dailyWeightColour(ws[i].weight));
+            bindSeriesHover(el.querySelector('svg'), pts, i => `${dailyDateY(ws[i].date)}<br><b>${ws[i].weight} ${unit}</b>`, i => dailyWeightColour(ws[i].weight));
             function e2(x) { return escapeHtml(x); }
         }
 
