@@ -1269,6 +1269,9 @@
         .ai-chg-line b { color: var(--text); }
         .ai-chg-del { font-size: .84rem; color: var(--neg); font-weight: 600; }
         .ai-chg-note { font-size: .78rem; color: var(--muted); margin-top: .25rem; }
+        .ai-food-fields { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: .4rem; font-size: .8rem; color: var(--muted); }
+        .ai-food-fields label { display: inline-flex; align-items: center; gap: .35rem; }
+        .ai-food-fields input { width: 5.2rem; padding: .4rem .5rem; border-radius: 9px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-size: .85rem; font-family: inherit; }
 
         /* AI page tabs + regular payments */
         .ai-tabs { margin-bottom: 1rem; }
@@ -1425,6 +1428,8 @@
         .dd-recs-t .v { font-weight: 750; font-size: 1.3rem; margin-top: .15rem; }
         .dd-recs-t .v small { font-weight: 500; color: var(--muted); font-size: .75rem; }
         .dd-recs-t .s { font-size: .72rem; color: var(--muted); margin-top: .1rem; }
+        .dd-food-add { margin-top: .8rem; padding-top: .7rem; border-top: 1px solid var(--line); }
+        .dd-food-add .dd-tags { margin-bottom: .1rem; }
         .dd-cal { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--line); }
         .dd-wstats { grid-template-columns: repeat(7, minmax(0, 1fr)); }
         .dd-wstats .v small { white-space: nowrap; }
@@ -8654,6 +8659,7 @@ function renderPeriodComparisonTable(periods) {
                         if (b.type === 'text' && b.text.trim()) html += `<div class="ai-msg assistant"><div class="ai-bubble">${aiMarkdown(b.text)}</div></div>`;
                         if (b.type === 'tool_use' && b.name === 'propose_transactions') html += `<div class="ai-msg assistant" style="width:100%">${aiProposalHtml(b.id)}</div>`;
                         if (b.type === 'tool_use' && b.name === 'propose_changes') html += `<div class="ai-msg assistant" style="width:100%">${aiChangesHtml(b.id)}</div>`;
+                        if (b.type === 'tool_use' && b.name === 'log_food') html += `<div class="ai-msg assistant" style="width:100%">${aiFoodHtml(b.id)}</div>`;
                     });
                 }
             });
@@ -8674,6 +8680,7 @@ function renderPeriodComparisonTable(periods) {
         }
         function aiToolResultText(b) {
             if (b.name === 'propose_changes') return aiChangesResultText(b);
+            if (b.name === 'log_food') return aiFoodResultText(b);
             if (b.name !== 'propose_transactions') return 'That tool is not available.';
             const p = aiState.proposals[b.id];
             if (!p || p.state === 'open') return 'The user has not added or dismissed these yet; they are still on screen.';
@@ -8714,6 +8721,7 @@ function renderPeriodComparisonTable(periods) {
                 res.content.forEach(b => {
                     if (b.type === 'tool_use' && b.name === 'propose_transactions') aiRegisterProposal(b);
                     if (b.type === 'tool_use' && b.name === 'propose_changes') aiRegisterChanges(b);
+                    if (b.type === 'tool_use' && b.name === 'log_food') aiRegisterFood(b);
                 });
                 if (res.stopReason === 'max_tokens') aiState.chatError = 'Claude\'s reply was cut short.';
             } catch (e) {
@@ -8804,6 +8812,7 @@ function renderPeriodComparisonTable(periods) {
 
         function aiWireProposals(root) {
             aiWireChanges(root);
+            aiWireFood(root);
             root.querySelectorAll('.ai-prop[data-pid]').forEach(card => {
                 const p = aiState.proposals[card.dataset.pid];
                 card.querySelectorAll('[data-f]').forEach(inp => {
@@ -8975,6 +8984,90 @@ function renderPeriodComparisonTable(periods) {
             const ok = await saveAllDataToDatabase();
             if (aiIsMobile()) mobileRenderAll(); else loadPeriods();
             if (ok) toast(`Applied ${applied.length} change${applied.length === 1 ? '' : 's'}`, { type: 'success' });
+        }
+
+        // ---------- Food to add to the day (log_food) ----------
+        function aiRegisterFood(b) {
+            const today = dailyToday();
+            const rows = ((b.input && b.input.items) || []).map(x => ({
+                date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') && x.date <= today ? x.date : today,
+                desc: String(x.description || 'Food'), kcal: Math.max(0, Math.round(Number(x.kcal) || 0)),
+                protein: Math.max(0, Math.round(Number(x.protein) || 0)), note: x.note || '', include: true
+            }));
+            aiState.proposals[b.id] = { type: 'food', rows, state: 'open', added: [] };
+        }
+        function aiFoodHtml(id) {
+            const p = aiState.proposals[id];
+            if (!p) return '';
+            const e = escapeHtml, n0 = v => Math.round(v).toLocaleString('en-GB');
+            const dayName = d => d === dailyToday() ? 'today' : d === ymd(addDays(todayLocal(), -1)) ? 'yesterday' : shortDate(d);
+            if (p.state === 'dismissed') return `<div class="ai-prop"><div class="ai-prop-done">Dismissed the food estimate.</div></div>`;
+            if (p.state === 'added') {
+                const days = [...new Set(p.added.map(r => r.date))];
+                return `<div class="ai-prop"><div class="ai-prop-done">✓ Added ${n0(sum(p.added, r => r.kcal))} kcal · ${n0(sum(p.added, r => r.protein))} g protein. `
+                    + days.map((d, i) => { const en = dailyEnergy(d), nm = dayName(d); return `${i ? nm : nm.charAt(0).toUpperCase() + nm.slice(1)} is now ${n0(en ? en.eaten : 0)} kcal`; }).join(', ') + '.</div></div>';
+            }
+            const inc = p.rows.filter(r => r.include);
+            return `<div class="ai-prop" data-fid="${e(id)}">
+                <div class="ai-prop-head"><span>🍽️ Add to your calories</span><span class="card-sub">${n0(sum(inc, r => r.kcal))} kcal · ${n0(sum(inc, r => r.protein))} g</span></div>
+                ${p.rows.map((r, i) => `<div class="ai-prop-row ${r.include ? '' : 'off'}">
+                    <input type="checkbox" data-fi="${i}" ${r.include ? 'checked' : ''} aria-label="Include">
+                    <div>
+                        <div class="ai-chg-title">${e(r.desc)} <span class="card-sub">· ${e(dayName(r.date))}</span></div>
+                        <div class="ai-food-fields">
+                            <label><input type="number" inputmode="numeric" min="0" value="${r.kcal}" data-fk="${i}:kcal"> kcal</label>
+                            <label><input type="number" inputmode="numeric" min="0" value="${r.protein}" data-fk="${i}:protein"> g protein</label>
+                        </div>
+                        ${r.note ? `<div class="ai-chg-note">${e(r.note)}</div>` : ''}
+                    </div>
+                </div>`).join('')}
+                <div class="ai-prop-actions">
+                    <button class="btn btn-ghost btn-sm" data-fact="dismiss">Dismiss</button>
+                    <button class="btn btn-primary btn-sm" data-fact="add" ${inc.length ? '' : 'disabled'}>Add ${n0(sum(inc, r => r.kcal))} kcal</button>
+                </div>
+            </div>`;
+        }
+        function aiWireFood(root) {
+            root.querySelectorAll('.ai-prop[data-fid]').forEach(card => {
+                const p = aiState.proposals[card.dataset.fid];
+                const refreshTotals = () => {
+                    const inc = p.rows.filter(r => r.include), n0 = v => Math.round(v).toLocaleString('en-GB');
+                    card.querySelector('.ai-prop-head .card-sub').textContent = `${n0(sum(inc, r => r.kcal))} kcal · ${n0(sum(inc, r => r.protein))} g`;
+                    const btn = card.querySelector('[data-fact="add"]');
+                    btn.textContent = `Add ${n0(sum(inc, r => r.kcal))} kcal`; btn.disabled = !inc.length;
+                };
+                card.querySelectorAll('[data-fi]').forEach(inp => inp.addEventListener('change', () => { p.rows[+inp.dataset.fi].include = inp.checked; aiRenderMessages(); }));
+                card.querySelectorAll('[data-fk]').forEach(inp => inp.addEventListener('input', () => {
+                    const [i, k] = inp.dataset.fk.split(':');
+                    p.rows[+i][k] = Math.max(0, Math.round(Number(inp.value) || 0));
+                    refreshTotals();
+                }));
+                card.querySelector('[data-fact="dismiss"]').addEventListener('click', () => { p.state = 'dismissed'; aiRenderMessages(); });
+                card.querySelector('[data-fact="add"]').addEventListener('click', () => {
+                    const rows = p.rows.filter(r => r.include && r.kcal > 0);
+                    if (!rows.length) return;
+                    const byDate = {};
+                    rows.forEach(r => (byDate[r.date] = byDate[r.date] || []).push(r));
+                    Object.keys(byDate).forEach(d => dailyAddFood(d, byDate[d]));
+                    Object.assign(p, { state: 'added', added: rows });
+                    aiRenderMessages();
+                    toast(`Added ${Math.round(sum(rows, r => r.kcal)).toLocaleString('en-GB')} kcal to your day`, { type: 'success' });
+                });
+            });
+        }
+        function aiFoodResultText(b) {
+            const p = aiState.proposals[b.id];
+            if (!p || p.state === 'open') return 'The user has not added or dismissed this food yet; it is still on screen.';
+            if (p.state === 'dismissed') return 'The user dismissed this food. Nothing was added.';
+            let t = `The user added (possibly after adjusting the numbers):\n${p.added.map(r => `${r.date} | ${r.desc} | ${r.kcal} kcal | ${r.protein} g protein`).join('\n')}`;
+            [...new Set(p.added.map(r => r.date))].forEach(d => {
+                const en = dailyEnergy(d), burn = dailyBurn(d);
+                if (!en) return;
+                t += `\n${d}: now ${Math.round(en.eaten)} kcal eaten and ${Math.round(en.protein || 0)} g protein in total`;
+                if (burn && burn.out) t += `; ${burn.projected ? 'projected ' : ''}burn ${Math.round(burn.out)} kcal, so a ${en.eaten - burn.out <= 0 ? 'deficit' : 'surplus'} of ${Math.abs(Math.round(en.eaten - burn.out))} kcal`;
+                t += '.';
+            });
+            return t;
         }
 
         function aiChangesResultText(b) {
@@ -9475,7 +9568,29 @@ function renderPeriodComparisonTable(periods) {
             return list;
         }
         function dailyWeight(date) { dailyWeights(); return dailyWeightsCache.byDate[date] || null; }
-        function dailyEnergy(date) { const h = dailyState.health; return h && (h.energy || []).find(x => x.date === date); }
+        function dailyFeedEnergy(date) { const h = dailyState.health; return (h && (h.energy || []).find(x => x.date === date)) || null; }
+        // Food added in the app (not logged in SnapCalorie): [{ desc, kcal, protein, t }]
+        function dailyExtraFood(date) { return dailyDay(date).extraFood || []; }
+        // The day's energy: the Life Tracker's numbers plus any food added here
+        function dailyEnergy(date) {
+            const en = dailyFeedEnergy(date), extra = dailyExtraFood(date);
+            if (!extra.length) return en;
+            const kcal = sum(extra, x => Number(x.kcal) || 0), prot = sum(extra, x => Number(x.protein) || 0);
+            const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
+            const base = en || { date, active: 0, resting: 0, asOfMin: date === dailyToday() ? nowMin : null };
+            return Object.assign({}, base, {
+                eaten: (Number(base.eaten) || 0) + kcal, protein: (Number(base.protein) || 0) + prot,
+                extraKcal: kcal, extraProtein: prot, feedEaten: Number(base.eaten) || 0
+            });
+        }
+        function dailyAddFood(date, items) {
+            const t = new Date().toTimeString().slice(0, 5);
+            dailyUpdate(date, d => {
+                d.extraFood = (d.extraFood || []).concat(items.map(x => ({
+                    desc: String(x.desc || 'Food').slice(0, 80), kcal: Math.round(Number(x.kcal) || 0), protein: Math.round(Number(x.protein) || 0), t
+                })));
+            });
+        }
         function dailyRuns(date) { const h = dailyState.health; return h ? (h.runs || []).filter(r => r.date === date && /run/i.test(r.type || 'run')) : []; }
         function dailyUnit() { return (dailyState.health && dailyState.health.weightUnit) || 'kg'; }
 
@@ -9733,12 +9848,26 @@ function renderPeriodComparisonTable(periods) {
             const asOfTxt = en && en.asOfMin !== null && en.asOfMin < 1440 ? `${String(Math.floor(en.asOfMin / 60)).padStart(2, '0')}:${String(en.asOfMin % 60).padStart(2, '0')}` : '';
             const foodCard = `<div class="${cc}">
                 <div class="dd-h"><h3>🍽️ Calories & protein</h3><span class="card-sub">${asOfTxt && date === today ? `synced ${asOfTxt}` : ''}</span></div>
-                <div class="dd-food">${en ? `<div class="dd-stats">
-                    <div><div class="k">In</div><div class="v">${Math.round(en.eaten || 0).toLocaleString('en-GB')} <small>kcal</small></div></div>
+                <div class="dd-food"><div class="dd-food-l">${en ? `<div class="dd-stats">
+                    <div><div class="k">In</div><div class="v">${Math.round(en.eaten || 0).toLocaleString('en-GB')} <small>kcal</small></div>${en.extraKcal ? `<div class="card-sub" style="font-size:.72rem;">incl. ${Math.round(en.extraKcal).toLocaleString('en-GB')} added here</div>` : ''}</div>
                     <div><div class="k">Out${burn && burn.projected ? ' · full day' : ''}</div><div class="v">${Math.round(out).toLocaleString('en-GB')} <small>kcal</small></div>${burn && burn.projected ? `<div class="card-sub" style="font-size:.72rem;">${Math.round(burn.now).toLocaleString('en-GB')} so far${asOfTxt ? ` at ${asOfTxt}` : ''}</div>` : ''}</div>
                     <div><div class="k">${(en.eaten || 0) - out <= 0 ? 'Deficit' : 'Surplus'}${burn && burn.projected ? ' · projected' : ''}</div><div class="v" style="color:${(en.eaten || 0) - out <= 0 ? 'var(--pos)' : 'var(--warn)'}">${Math.abs(Math.round((en.eaten || 0) - out)).toLocaleString('en-GB')} <small>kcal</small></div></div>
                     <div><div class="k">Protein</div><div class="v">${Math.round(en.protein || 0)} <small>g</small></div></div>
                 </div>` : `<div class="dd-note">${H && H.configured === false ? 'Connect your Life Tracker to see calories here.' : 'Nothing from SnapCalorie for this day yet.'}</div>`}
+                ${(() => {
+                    const extra = dailyExtraFood(date);
+                    return `<div class="dd-food-add">
+                        <div class="dd-ex-h" style="margin-bottom:.35rem;"><span>Added here</span><span class="card-sub">food not in SnapCalorie</span></div>
+                        ${extra.length ? `<div class="dd-tags">${extra.map((x, i) => `<span class="dd-tag">${e(x.desc)} · ${Math.round(x.kcal).toLocaleString('en-GB')} kcal${x.protein ? ` · ${x.protein} g` : ''}<button data-food-rm="${i}" aria-label="Remove">✕</button></span>`).join('')}</div>` : ''}
+                        <div class="dd-ex-add">
+                            <input class="dd-in" style="width:9.5rem;flex:1 1 8rem;" placeholder="e.g. Takeaway pizza" data-food="desc" maxlength="80">
+                            <input class="dd-in" type="number" inputmode="numeric" min="1" placeholder="kcal" data-food="kcal">
+                            <input class="dd-in" type="number" inputmode="numeric" min="0" placeholder="Protein g" data-food="protein">
+                            <button class="dt-plus" data-food-add>Add</button>
+                        </div>
+                        <div class="dd-note" style="margin-top:.35rem;">Don't know the numbers? Ask the ✦ chat, e.g. "I had a chicken tikka, pilau rice and a naan".</div>
+                    </div>`;
+                })()}</div>
                 ${dailyCalorieChartHtml(date)}</div>
             </div>`;
 
@@ -9790,6 +9919,21 @@ function renderPeriodComparisonTable(periods) {
             const puIn = host.querySelector('#dd-pu-in');
             const addCustom = () => { dailyAddPressups(date, puIn.value); };
             host.querySelector('[data-pu-custom]').addEventListener('click', addCustom);
+            const foodAdd = host.querySelector('[data-food-add]');
+            if (foodAdd) {
+                const f = k => host.querySelector(`[data-food="${k}"]`);
+                const addFood = () => {
+                    const kcal = Math.round(Number(f('kcal').value)), protein = Math.round(Number(f('protein').value) || 0);
+                    if (!(kcal > 0) || kcal > 10000 || protein < 0 || protein > 1000) { toast('Enter the calories (and protein if you know it).', { type: 'error' }); return; }
+                    dailyAddFood(date, [{ desc: f('desc').value.trim() || 'Food', kcal, protein }]);
+                    toast(`Added ${kcal.toLocaleString('en-GB')} kcal`, { duration: 1800 });
+                };
+                foodAdd.addEventListener('click', addFood);
+                ['desc', 'kcal', 'protein'].forEach(k => f(k).addEventListener('keydown', ev => { if (ev.key === 'Enter') addFood(); }));
+            }
+            host.querySelectorAll('[data-food-rm]').forEach(b => b.addEventListener('click', () => {
+                dailyUpdate(date, x => { (x.extraFood || []).splice(+b.dataset.foodRm, 1); });
+            }));
             puIn.addEventListener('keydown', ev => { if (ev.key === 'Enter') addCustom(); });
             host.querySelectorAll('[data-pu-rm]').forEach(b => b.addEventListener('click', () => dailyUpdate(date, x => { x.pressups.splice(+b.dataset.puRm, 1); })));
             host.querySelectorAll('[data-set-add]').forEach(b => b.addEventListener('click', () => {

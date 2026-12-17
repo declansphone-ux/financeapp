@@ -140,7 +140,7 @@ function buildContext(data, opts = {}) {
 
 // ---------- Chat ----------
 
-const CHAT_INSTRUCTIONS = `You are the assistant built into the user's personal budgeting app. You help them understand their spending and keep their records complete. The app's data is below; treat it as the source of truth and do your own arithmetic carefully.
+const CHAT_INSTRUCTIONS = `You are the assistant built into the user's personal budgeting app. You help them understand their spending and keep their records complete, and can also log food they ate. The app's data is below; treat it as the source of truth and do your own arithmetic carefully.
 
 How to answer:
 - Be concise and specific: use real figures and dates from the data. The chat is often read on a phone, so prefer short paragraphs and short bullet lists. Plain text with **bold** and "- " bullets only; no tables or headings.
@@ -163,7 +163,14 @@ Fixing existing transactions:
 - The user can ask you to correct or delete transactions already in the app (a wrong category, amount, date, account or description, or a duplicate). Find them in the TRANSACTIONS list by their id and call propose_changes. The user reviews and confirms in the app; never say a change is made until a tool result says so.
 - For an update, give the full set of new values, copying the fields that aren't changing exactly as they are now.
 - If you can't tell which transaction they mean, ask, and quote the candidates with dates and amounts.
-- Transactions changed earlier in this conversation are described in tool results; the TRANSACTIONS list shows them as they were when the chat started.`;
+- Transactions changed earlier in this conversation are described in tool results; the TRANSACTIONS list shows them as they were when the chat started.
+
+Food and calories:
+- The app also tracks the user's daily calories and protein, which normally sync from their food-logging app. They can ask you to add food they didn't log there, such as a takeaway, a meal out or snacks. The user is in the UK, so assume UK portions and dishes.
+- Estimate calories (kcal) and protein (g) for what they describe or photograph (a meal, a menu, a receipt or order screenshot). Be realistic rather than optimistic: restaurant and takeaway food is usually more calorific than home cooking, and oil, sauces, sides and drinks add up. Split a meal into its parts (e.g. curry, rice, naan) so each can be checked.
+- If a portion size or a big item is unclear (half or whole pizza, which sides, a drink), make a sensible assumption and say what you assumed, or ask if it would change the total a lot.
+- Call log_food with the items. The date is today unless they say otherwise (e.g. "last night" may mean yesterday; check the time they mention). The user reviews and can adjust the numbers before saving; never say it has been added until a tool result says so.
+- Food is separate from money: only log a transaction for it if they ask.`;
 
 const PROPOSE_TOOL = {
   name: 'propose_transactions',
@@ -230,6 +237,35 @@ const CHANGES_TOOL = {
   },
 };
 
+const FOOD_TOOL = {
+  name: 'log_food',
+  description:
+    'Show the user food items with estimated calories and protein to add to their day (for food not logged in their food-logging app). The user reviews, adjusts and confirms in the app; the tool result says what was saved and their new total for the day.',
+  strict: true,
+  input_schema: {
+    type: 'object',
+    properties: {
+      items: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            date: { type: 'string', format: 'date', description: 'The day it was eaten, YYYY-MM-DD' },
+            description: { type: 'string', description: 'Short name, e.g. "Chicken tikka masala"' },
+            kcal: { type: 'integer', description: 'Estimated calories' },
+            protein: { type: 'integer', description: 'Estimated protein in grams' },
+            note: { type: 'string', description: 'Portion assumed or anything uncertain. Empty string if nothing.' },
+          },
+          required: ['date', 'description', 'kcal', 'protein', 'note'],
+          additionalProperties: false,
+        },
+      },
+    },
+    required: ['items'],
+    additionalProperties: false,
+  },
+};
+
 const ALLOWED_BLOCKS = new Set(['text', 'image', 'tool_use', 'tool_result', 'thinking', 'redacted_thinking', 'fallback']);
 
 // Checks the conversation the browser sends back before it reaches Claude.
@@ -273,7 +309,7 @@ async function runChat(credential, { context, messages }) {
       { type: 'text', text: CHAT_INSTRUCTIONS },
       { type: 'text', text: 'THE USER\'S DATA:\n' + context },
     ],
-    tools: [PROPOSE_TOOL, CHANGES_TOOL],
+    tools: [PROPOSE_TOOL, CHANGES_TOOL, FOOD_TOOL],
     messages,
   }).finalMessage();
   if (response.stop_reason === 'refusal') {
